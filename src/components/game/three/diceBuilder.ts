@@ -3,7 +3,7 @@ import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.j
 import { createContactShadowTexture } from './proceduralAssets';
 import { BOARD_TOP_Y } from './webglUtils';
 
-export const DICE_SIZE = 0.86;
+export const DICE_SIZE = 0.98;
 export const DICE_HALF = DICE_SIZE / 2;
 
 /**
@@ -47,34 +47,34 @@ export interface LuxuryDice3DEntity {
 const PIP_OFFSETS_2D: Record<number, Array<[number, number]>> = {
   1: [[0, 0]],
   2: [
-    [-0.22, -0.22],
-    [0.22, 0.22],
+    [-0.255, -0.255],
+    [0.255, 0.255],
   ],
   3: [
-    [-0.22, -0.22],
+    [-0.255, -0.255],
     [0, 0],
-    [0.22, 0.22],
+    [0.255, 0.255],
   ],
   4: [
-    [-0.22, -0.22],
-    [0.22, -0.22],
-    [-0.22, 0.22],
-    [0.22, 0.22],
+    [-0.255, -0.255],
+    [0.255, -0.255],
+    [-0.255, 0.255],
+    [0.255, 0.255],
   ],
   5: [
-    [-0.22, -0.22],
-    [0.22, -0.22],
+    [-0.255, -0.255],
+    [0.255, -0.255],
     [0, 0],
-    [-0.22, 0.22],
-    [0.22, 0.22],
+    [-0.255, 0.255],
+    [0.255, 0.255],
   ],
   6: [
-    [-0.22, -0.24],
-    [0.22, -0.24],
-    [-0.22, 0],
-    [0.22, 0],
-    [-0.22, 0.24],
-    [0.22, 0.24],
+    [-0.255, -0.275],
+    [0.255, -0.275],
+    [-0.255, 0],
+    [0.255, 0],
+    [-0.255, 0.275],
+    [0.255, 0.275],
   ],
 };
 
@@ -98,15 +98,15 @@ export function createLuxuryDice3D(
     DICE_SIZE,
     DICE_SIZE,
     reducedQuality ? 3 : 5,
-    0.145
+    0.165
   );
   const chromeMat = new THREE.MeshPhysicalMaterial({
-    color: 0xe9edf0,
-    metalness: 0.98,
-    roughness: 0.08,
+    color: 0xf0f4f7,
+    metalness: 0.94,
+    roughness: 0.11,
     clearcoat: 1.0,
-    clearcoatRoughness: 0.04,
-    envMapIntensity: 1.7,
+    clearcoatRoughness: 0.05,
+    envMapIntensity: 1.65,
   });
 
   const cubeMesh = new THREE.Mesh(cubeGeo, chromeMat);
@@ -114,13 +114,13 @@ export function createLuxuryDice3D(
   cubeMesh.receiveShadow = true;
   cubeGroup.add(cubeMesh);
 
-  // Physically modelled glossy obsidian recessed pips across all 6 faces
-  const pipGeo = new THREE.CylinderGeometry(0.068, 0.062, 0.022, reducedQuality ? 12 : 18);
+  // High-contrast deep jet-obsidian pips across all 6 faces (low metalness so dots stay ink-dark under lighting)
+  const pipGeo = new THREE.CylinderGeometry(0.088, 0.082, 0.028, reducedQuality ? 12 : 18);
   const pipMat = new THREE.MeshPhysicalMaterial({
-    color: 0x060709,
-    metalness: 0.35,
-    roughness: 0.14,
-    clearcoat: 0.9,
+    color: 0x040507,
+    metalness: 0.08,
+    roughness: 0.24,
+    clearcoat: 0.22,
   });
 
   const faceConfigs: Array<{
@@ -167,37 +167,37 @@ export function createLuxuryDice3D(
   pipInstanced.computeBoundingSphere();
   cubeGroup.add(pipInstanced);
 
-  // Soft contact shadow directly beneath the die
-  const shadowTex = createContactShadowTexture(0.55);
-  const shadowGeo = new THREE.PlaneGeometry(1.35, 1.35);
+  // Strong contact shadow directly beneath the die
+  const shadowTex = createContactShadowTexture(0.72);
+  const shadowGeo = new THREE.PlaneGeometry(1.56, 1.56);
   shadowGeo.rotateX(-Math.PI / 2);
   const shadowMat = new THREE.MeshBasicMaterial({
     map: shadowTex,
     transparent: true,
     depthWrite: false,
-    opacity: 0.9,
+    opacity: 0.94,
   });
   const shadowMesh = new THREE.Mesh(shadowGeo, shadowMat);
   shadowMesh.position.y = 0.01;
   root.add(shadowMesh);
 
-  // Subtle champagne metallic ready-to-roll halo beneath the die
-  const readyRingGeo = new THREE.TorusGeometry(0.64, 0.025, 10, 32);
+  // Prominent champagne metallic ready-to-roll halo around the die staging pad
+  const readyRingGeo = new THREE.TorusGeometry(0.76, 0.036, 12, 36);
   readyRingGeo.rotateX(Math.PI / 2);
   const readyRingMat = new THREE.MeshPhysicalMaterial({
-    color: 0xe6cb97,
-    emissive: 0x9c7b3e,
-    emissiveIntensity: 0.55,
-    metalness: 0.92,
+    color: 0xf2dba4,
+    emissive: 0xc89d4c,
+    emissiveIntensity: 0.85,
+    metalness: 0.9,
     roughness: 0.16,
   });
   const readyRing = new THREE.Mesh(readyRingGeo, readyRingMat);
-  readyRing.position.y = 0.026;
+  readyRing.position.y = 0.03;
   readyRing.visible = false;
   root.add(readyRing);
 
   // Dedicated clickable raycast hit proxy on layer 1
-  const hitProxyGeo = new THREE.BoxGeometry(1.18, 1.18, 1.18);
+  const hitProxyGeo = new THREE.BoxGeometry(1.36, 1.36, 1.36);
   const hitProxyMat = new THREE.MeshBasicMaterial({ visible: false });
   const hitProxy = new THREE.Mesh(hitProxyGeo, hitProxyMat);
   hitProxy.position.y = DICE_HALF;

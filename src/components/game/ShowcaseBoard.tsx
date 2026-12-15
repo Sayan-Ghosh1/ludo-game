@@ -4,14 +4,13 @@ import { RectAreaLightUniformsLib } from 'three/addons/lights/RectAreaLightUnifo
 import { PLAYER_COLORS, getTokenBoardPoint } from '../../lib/ludoRules';
 import { PlayerColor, TokensMap } from '../../types/ludo';
 import {
-  BOARD_TOP_Y,
   boardCoordToWorld,
   createStudioEnvironment,
   detectWebGLCapabilities,
   disposeObject3D,
   scheduleAfterSoftwareDraw,
 } from './three/webglUtils';
-import { CELL_DISC_TOP_Y, buildLuxuryMetallicBoard } from './three/boardBuilder';
+import { CELL_DISC_TOP_Y, DICE_PAD_TOP_Y, buildLuxuryMetallicBoard } from './three/boardBuilder';
 import { createPawnEntity, createSharedPawnResources } from './three/pawnBuilder';
 import {
   DICE_HALF,
@@ -181,7 +180,7 @@ export function ShowcaseBoard() {
     // Twin luxury chrome dice resting & occasionally tumbling in the showcase
     const dice = createLuxuryDice3D(false, enableShadows);
     const yardAnchor = boardCoordToWorld(3.0, 3.0);
-    dice.root.position.set(yardAnchor.x, BOARD_TOP_Y, yardAnchor.z);
+    dice.root.position.set(yardAnchor.x, DICE_PAD_TOP_Y, yardAnchor.z);
     const targetDieQuat = new THREE.Quaternion();
     getDiceTargetQuaternion(6, 0.35, targetDieQuat);
     dice.cubeGroup.quaternion.copy(targetDieQuat);

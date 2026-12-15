@@ -35,11 +35,11 @@ export function createBrushedAluminiumMaps(maxAnisotropy: number): BrushedAlumin
   const aCtx = albedoCanvas.getContext('2d')!;
 
   const baseGrad = aCtx.createLinearGradient(0, 0, size, size);
-  baseGrad.addColorStop(0, '#D4D8DA');
-  baseGrad.addColorStop(0.28, '#BDC2C4');
-  baseGrad.addColorStop(0.55, '#AFB4B6');
-  baseGrad.addColorStop(0.82, '#C7CBCB');
-  baseGrad.addColorStop(1, '#9FA5A7');
+  baseGrad.addColorStop(0, '#C1C6C7');
+  baseGrad.addColorStop(0.28, '#B3B8B9');
+  baseGrad.addColorStop(0.55, '#AEB3B4');
+  baseGrad.addColorStop(0.82, '#B9BEBF');
+  baseGrad.addColorStop(1, '#989EA0');
   aCtx.fillStyle = baseGrad;
   aCtx.fillRect(0, 0, size, size);
 
@@ -218,14 +218,14 @@ export function createStarEmblemTexture(maxAnisotropy: number): THREE.CanvasText
   // Subtle etched circular inner groove
   ctx.beginPath();
   ctx.arc(cx, cy, 98, 0, Math.PI * 2);
-  ctx.strokeStyle = 'rgba(55, 62, 68, 0.42)';
-  ctx.lineWidth = 4;
+  ctx.strokeStyle = 'rgba(226, 228, 228, 0.56)';
+  ctx.lineWidth = 5;
   ctx.stroke();
 
-  // 5-point machined star
+  // 5-point machined star (high-contrast silver-pearl on #777D80 special cells)
   ctx.beginPath();
   for (let i = 0; i < 10; i++) {
-    const r = i % 2 === 0 ? 72 : 30;
+    const r = i % 2 === 0 ? 74 : 32;
     const a = (Math.PI / 5) * i - Math.PI / 2;
     const x = cx + Math.cos(a) * r;
     const y = cy + Math.sin(a) * r;
@@ -233,10 +233,10 @@ export function createStarEmblemTexture(maxAnisotropy: number): THREE.CanvasText
     else ctx.lineTo(x, y);
   }
   ctx.closePath();
-  ctx.fillStyle = '#3B4248';
+  ctx.fillStyle = '#E2E4E4';
   ctx.fill();
-  ctx.strokeStyle = 'rgba(255,255,255,0.65)';
-  ctx.lineWidth = 3;
+  ctx.strokeStyle = 'rgba(22, 26, 30, 0.58)';
+  ctx.lineWidth = 4;
   ctx.stroke();
 
   const tex = new THREE.CanvasTexture(canvas);

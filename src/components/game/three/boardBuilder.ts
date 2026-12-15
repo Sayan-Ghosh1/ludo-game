@@ -16,6 +16,7 @@ import {
 } from './proceduralAssets';
 
 export const CELL_DISC_TOP_Y = BOARD_TOP_Y + 0.044;
+export const DICE_PAD_TOP_Y = BOARD_TOP_Y + 0.022;
 
 export interface BuiltBoardScene {
   group: THREE.Group;
@@ -223,16 +224,16 @@ export function buildLuxuryMetallicBoard(
 
   const aluminiumSlabMat = trackMat(
     new THREE.MeshPhysicalMaterial({
-      color: 0xc8ccce,
+      color: 0xb6bcbd,
       map: brushedMaps.albedoMap,
       roughnessMap: brushedMaps.roughnessMap,
       bumpMap: brushedMaps.bumpMap,
       bumpScale: 0.008,
-      metalness: 0.88,
-      roughness: 0.32,
-      clearcoat: 0.16,
-      clearcoatRoughness: 0.28,
-      envMapIntensity: 1.25,
+      metalness: 0.86,
+      roughness: 0.34,
+      clearcoat: 0.14,
+      clearcoatRoughness: 0.3,
+      envMapIntensity: 1.15,
     })
   );
 
@@ -241,25 +242,36 @@ export function buildLuxuryMetallicBoard(
   slabMesh.receiveShadow = true;
   group.add(slabMesh);
 
-  // 4. Shared PBR Materials for the 4 Metallic Player Finishes + Pearl Track Cells
+  // 4. Shared PBR Materials for the 4 Metallic Player Finishes + Darker Pearl-Silver Track Cells
   const pearlCellMat = trackMat(
     new THREE.MeshPhysicalMaterial({
-      color: 0xf4f6f7,
-      metalness: 0.2,
-      roughness: 0.22,
-      clearcoat: 0.7,
-      clearcoatRoughness: 0.12,
-      envMapIntensity: 1.1,
+      color: 0xd4d7d7,
+      metalness: 0.28,
+      roughness: 0.3,
+      clearcoat: 0.45,
+      clearcoatRoughness: 0.18,
+      envMapIntensity: 0.92,
     })
   );
 
   const safeStarCellMat = trackMat(
     new THREE.MeshPhysicalMaterial({
-      color: 0xcdd2d5,
-      metalness: 0.62,
-      roughness: 0.26,
-      clearcoat: 0.35,
-      envMapIntensity: 1.25,
+      color: 0x777d80,
+      metalness: 0.58,
+      roughness: 0.28,
+      clearcoat: 0.42,
+      clearcoatRoughness: 0.16,
+      envMapIntensity: 1.18,
+    })
+  );
+
+  const cellBorderRingMat = trackMat(
+    new THREE.MeshPhysicalMaterial({
+      color: 0x767d80,
+      metalness: 0.72,
+      roughness: 0.4,
+      clearcoat: 0.2,
+      envMapIntensity: 1.0,
     })
   );
 
@@ -363,9 +375,11 @@ export function buildLuxuryMetallicBoard(
   group.add(connectorInstanced);
 
   // 6. Physically Modelled 3D Bevelled Circular Playing Discs (InstancedMesh per finish)
-  const cellDiscGeo = trackGeo(createBevelledDiscGeometry(0.365, 0.044, discSegments));
-  const yardPadGeo = trackGeo(createBevelledDiscGeometry(0.45, 0.042, discSegments));
-  const yardCollarGeo = trackGeo(new THREE.TorusGeometry(0.51, 0.022, 10, discSegments));
+  const cellDiscGeo = trackGeo(createBevelledDiscGeometry(0.375, 0.044, discSegments));
+  const cellBorderRingGeo = trackGeo(new THREE.TorusGeometry(0.386, 0.022, 10, discSegments));
+  cellBorderRingGeo.rotateX(Math.PI / 2);
+  const yardPadGeo = trackGeo(createBevelledDiscGeometry(0.46, 0.042, discSegments));
+  const yardCollarGeo = trackGeo(new THREE.TorusGeometry(0.515, 0.024, 10, discSegments));
   yardCollarGeo.rotateX(Math.PI / 2);
 
   const startConfig: Record<number, { color: PlayerColor; angleY: number }> = {
@@ -428,6 +442,29 @@ export function buildLuxuryMetallicBoard(
   PLAYER_COLORS.forEach((color) => {
     addInstancedDiscs(finishCellPositions[color], cellDiscGeo, finishCellMaterials[color]);
   });
+
+  // Machined subtle border/shadow collar ring around every track & home-column cell
+  const allBorderPositions = [
+    ...standardPositions,
+    ...starPositions,
+    ...PLAYER_COLORS.flatMap((c) => finishCellPositions[c]),
+  ];
+  const borderInstanced = new THREE.InstancedMesh(
+    cellBorderRingGeo,
+    cellBorderRingMat,
+    allBorderPositions.length
+  );
+  allBorderPositions.forEach((p, idx) => {
+    dummy.position.set(p.x, BOARD_TOP_Y + 0.014, p.z);
+    dummy.rotation.set(0, 0, 0);
+    dummy.scale.set(1, 1, 1);
+    dummy.updateMatrix();
+    borderInstanced.setMatrixAt(idx, dummy.matrix);
+  });
+  borderInstanced.instanceMatrix.needsUpdate = true;
+  borderInstanced.computeBoundingSphere();
+  borderInstanced.receiveShadow = true;
+  group.add(borderInstanced);
 
   // 7. Engraved Star Safe Decals + Starting & Home-Entry Directional Arrows
   const decalGeo = trackGeo(new THREE.CircleGeometry(0.31, 24));
@@ -547,6 +584,28 @@ export function buildLuxuryMetallicBoard(
 
   const yardTurnRings = {} as Record<PlayerColor, THREE.Mesh>;
 
+  // Dedicated recessed dark brushed-gunmetal dice staging pad in each corner yard center
+  const dicePadGeo = trackGeo(createBevelledDiscGeometry(0.84, 0.022, discSegments));
+  const dicePadMat = trackMat(
+    new THREE.MeshPhysicalMaterial({
+      color: 0x25292e,
+      metalness: 0.72,
+      roughness: 0.42,
+      clearcoat: 0.28,
+      envMapIntensity: 1.05,
+    })
+  );
+  const dicePadRimGeo = trackGeo(new THREE.TorusGeometry(0.86, 0.028, 10, discSegments));
+  dicePadRimGeo.rotateX(Math.PI / 2);
+  const dicePadRimMat = trackMat(
+    new THREE.MeshPhysicalMaterial({
+      color: 0x929899,
+      metalness: 0.88,
+      roughness: 0.24,
+      envMapIntensity: 1.25,
+    })
+  );
+
   PLAYER_COLORS.forEach((color) => {
     const center = yardCenters[color];
 
@@ -555,6 +614,16 @@ export function buildLuxuryMetallicBoard(
     trim.position.set(center.x, BOARD_TOP_Y + 0.002, center.z);
     trim.receiveShadow = true;
     group.add(trim);
+
+    // Distinct dark gunmetal dice placement medallion at yard center
+    const dicePad = new THREE.Mesh(dicePadGeo, dicePadMat);
+    dicePad.position.set(center.x, BOARD_TOP_Y, center.z);
+    dicePad.receiveShadow = true;
+    group.add(dicePad);
+
+    const dicePadRim = new THREE.Mesh(dicePadRimGeo, dicePadRimMat);
+    dicePadRim.position.set(center.x, BOARD_TOP_Y + 0.018, center.z);
+    group.add(dicePadRim);
 
     // Subtle illuminated champagne/metallic active-turn bezel (scales/fades smoothly)
     const turnMat = trackMat(

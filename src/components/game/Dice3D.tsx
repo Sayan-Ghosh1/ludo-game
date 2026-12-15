@@ -66,10 +66,10 @@ export function Dice3D({ value, rolling, canRoll, activeColor, onRoll }: Dice3DP
       }
       transition={{ duration: 0.44, ease: 'easeInOut' }}
       whileTap={canRoll ? { scale: 0.93 } : undefined}
-      className={`relative w-[76px] h-[76px] sm:w-[84px] sm:h-[84px] rounded-[20px] p-[2.5px] transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E2C99A]/60 shrink-0 ${
+      className={`relative w-[78px] h-[78px] sm:w-[86px] sm:h-[86px] rounded-[20px] p-[3px] transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E2C99A]/70 shrink-0 ${
         canRoll
-          ? 'cursor-pointer shadow-[0_18px_36px_-10px_rgba(0,0,0,0.92),0_0_0_1px_rgba(255,255,255,0.16)] hover:brightness-105'
-          : 'cursor-not-allowed opacity-75 shadow-[0_10px_24px_-10px_rgba(0,0,0,0.85)]'
+          ? 'cursor-pointer shadow-[0_18px_38px_-10px_rgba(0,0,0,0.95),0_0_0_1.5px_rgba(226,201,154,0.45)] hover:brightness-105'
+          : 'cursor-not-allowed opacity-85 shadow-[0_10px_24px_-10px_rgba(0,0,0,0.85)]'
       }`}
       style={{
         background: canRoll
@@ -90,13 +90,13 @@ export function Dice3D({ value, rolling, canRoll, activeColor, onRoll }: Dice3DP
               <stop offset="100%" stopColor="#585E63" />
             </linearGradient>
 
-            {/* Satin Silver Domed Top Face */}
+            {/* Satin Silver Domed Top Face (higher contrast for obsidian pips) */}
             <radialGradient id="dice-chrome-face" cx="30%" cy="24%" r="78%">
               <stop offset="0%" stopColor="#FFFFFF" />
-              <stop offset="28%" stopColor="#E6E9EC" />
-              <stop offset="62%" stopColor="#B8BEC2" />
-              <stop offset="88%" stopColor="#8E9599" />
-              <stop offset="100%" stopColor="#72787D" />
+              <stop offset="30%" stopColor="#ECEFF1" />
+              <stop offset="64%" stopColor="#CFD4D8" />
+              <stop offset="90%" stopColor="#AEB5BA" />
+              <stop offset="100%" stopColor="#8E969C" />
             </radialGradient>
 
             {/* High-Contrast Specular Corner Sheen (matching chrome dice reflection) */}
@@ -109,9 +109,9 @@ export function Dice3D({ value, rolling, canRoll, activeColor, onRoll }: Dice3DP
 
             {/* Deep Milled Obsidian Pip */}
             <radialGradient id="dice-pip-obsidian" cx="62%" cy="64%" r="65%">
-              <stop offset="0%" stopColor="#2A2E33" />
-              <stop offset="42%" stopColor="#101215" />
-              <stop offset="100%" stopColor="#040506" />
+              <stop offset="0%" stopColor="#1E2125" />
+              <stop offset="38%" stopColor="#090A0C" />
+              <stop offset="100%" stopColor="#020304" />
             </radialGradient>
           </defs>
 
@@ -160,31 +160,31 @@ export function Dice3D({ value, rolling, canRoll, activeColor, onRoll }: Dice3DP
               <circle
                 cx={cx + 0.9}
                 cy={cy + 1.1}
-                r={8.4}
+                r={9.2}
                 fill="none"
                 stroke="#FFFFFF"
-                strokeOpacity={0.62}
-                strokeWidth={1.3}
+                strokeOpacity={0.72}
+                strokeWidth={1.4}
               />
               {/* Deep milled pip cavity */}
               <circle
                 cx={cx}
                 cy={cy}
-                r={8.4}
+                r={9.2}
                 fill="url(#dice-pip-obsidian)"
-                stroke="#060708"
-                strokeWidth={0.9}
+                stroke="#040506"
+                strokeWidth={1}
               />
               {/* Subtle champagne glint on a rolled 6 */}
               {displayValue === 6 && (
                 <circle
                   cx={cx}
                   cy={cy}
-                  r={8.4}
+                  r={9.2}
                   fill="none"
                   stroke="#E2C99A"
-                  strokeOpacity={0.48}
-                  strokeWidth={1.1}
+                  strokeOpacity={0.55}
+                  strokeWidth={1.2}
                 />
               )}
             </g>

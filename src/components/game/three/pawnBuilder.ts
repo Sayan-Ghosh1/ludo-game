@@ -41,24 +41,25 @@ export interface PawnEntity {
  * weighted stepped cylindrical pedestal -> domed shoulder -> slender hourglass waist -> flared collar.
  */
 function createSculptedPawnLatheGeometry(radialSegments: number): THREE.LatheGeometry {
+  // ~22% taller and proportionally fuller body while keeping base radius at 0.395 so adjacent cells never clip
   const profile: THREE.Vector2[] = [
-    new THREE.Vector2(0.0, 0.02),
-    new THREE.Vector2(0.325, 0.02),
-    new THREE.Vector2(0.34, 0.055),
-    new THREE.Vector2(0.34, 0.13),
-    new THREE.Vector2(0.315, 0.155), // stepped lower groove
-    new THREE.Vector2(0.33, 0.18),
-    new THREE.Vector2(0.305, 0.25), // domed lower shoulder
-    new THREE.Vector2(0.24, 0.34),
-    new THREE.Vector2(0.17, 0.45),
-    new THREE.Vector2(0.132, 0.58), // graceful concave waist
-    new THREE.Vector2(0.128, 0.72),
-    new THREE.Vector2(0.15, 0.80),
-    new THREE.Vector2(0.228, 0.835), // sculpted flared collar disc
-    new THREE.Vector2(0.232, 0.865),
-    new THREE.Vector2(0.165, 0.895),
-    new THREE.Vector2(0.115, 0.925), // slender neck socket beneath sphere head
-    new THREE.Vector2(0.0, 0.94),
+    new THREE.Vector2(0.0, 0.024),
+    new THREE.Vector2(0.378, 0.024),
+    new THREE.Vector2(0.395, 0.068),
+    new THREE.Vector2(0.395, 0.16),
+    new THREE.Vector2(0.366, 0.19), // stepped lower groove
+    new THREE.Vector2(0.382, 0.22),
+    new THREE.Vector2(0.354, 0.305), // domed lower shoulder
+    new THREE.Vector2(0.282, 0.415),
+    new THREE.Vector2(0.204, 0.55),
+    new THREE.Vector2(0.16, 0.71), // graceful concave waist
+    new THREE.Vector2(0.156, 0.88),
+    new THREE.Vector2(0.184, 0.98),
+    new THREE.Vector2(0.278, 1.022), // sculpted flared collar disc
+    new THREE.Vector2(0.282, 1.06),
+    new THREE.Vector2(0.202, 1.095),
+    new THREE.Vector2(0.142, 1.132), // slender neck socket beneath sphere head
+    new THREE.Vector2(0.0, 1.15),
   ];
   const geo = new THREE.LatheGeometry(profile, radialSegments);
   geo.computeVertexNormals();
@@ -77,25 +78,25 @@ export function createSharedPawnResources(
   const sphereSegs = reducedQuality ? 18 : 28;
 
   const bodyGeometry = createSculptedPawnLatheGeometry(radialSegs);
-  const headGeometry = new THREE.SphereGeometry(0.215, sphereSegs, Math.floor(sphereSegs * 0.75));
-  const collarRingGeometry = new THREE.TorusGeometry(0.228, 0.018, 10, radialSegs);
+  const headGeometry = new THREE.SphereGeometry(0.27, sphereSegs, Math.floor(sphereSegs * 0.75));
+  const collarRingGeometry = new THREE.TorusGeometry(0.28, 0.022, 10, radialSegs);
   collarRingGeometry.rotateX(Math.PI / 2);
 
-  const baseFootGeometry = new THREE.CylinderGeometry(0.332, 0.342, 0.024, radialSegs);
-  const shadowGeometry = new THREE.PlaneGeometry(0.96, 0.96);
+  const baseFootGeometry = new THREE.CylinderGeometry(0.386, 0.398, 0.028, radialSegs);
+  const shadowGeometry = new THREE.PlaneGeometry(1.14, 1.14);
   shadowGeometry.rotateX(-Math.PI / 2);
 
-  const badgeGeometry = new THREE.CircleGeometry(0.115, 24);
-  const hitProxyGeometry = new THREE.CylinderGeometry(0.46, 0.46, 1.48, 12);
-  const selectRingGeometry = new THREE.TorusGeometry(0.42, 0.028, 12, 36);
+  const badgeGeometry = new THREE.CircleGeometry(0.145, 24);
+  const hitProxyGeometry = new THREE.CylinderGeometry(0.5, 0.5, 1.82, 12);
+  const selectRingGeometry = new THREE.TorusGeometry(0.455, 0.032, 12, 36);
   selectRingGeometry.rotateX(Math.PI / 2);
 
-  const shadowTex = createContactShadowTexture(0.54);
+  const shadowTex = createContactShadowTexture(0.62);
   const shadowMaterial = new THREE.MeshBasicMaterial({
     map: shadowTex,
     transparent: true,
     depthWrite: false,
-    opacity: 0.92,
+    opacity: 0.94,
   });
 
   const hitProxyMaterial = new THREE.MeshBasicMaterial({
@@ -116,40 +117,40 @@ export function createSharedPawnResources(
     // Player 1: Polished Chrome Silver
     red: {
       primary: new THREE.MeshPhysicalMaterial({
-        color: 0xedf1f4,
+        color: 0xf4f7fa,
         metalness: 0.98,
-        roughness: 0.08,
+        roughness: 0.07,
         clearcoat: 0.95,
         clearcoatRoughness: 0.04,
-        envMapIntensity: 1.55,
+        envMapIntensity: 1.6,
       }),
       accentRing: new THREE.MeshPhysicalMaterial({
-        color: 0x9ea6ae,
-        metalness: 0.85,
-        roughness: 0.38,
-        envMapIntensity: 1.1,
+        color: 0x6c747d,
+        metalness: 0.88,
+        roughness: 0.34,
+        envMapIntensity: 1.15,
       }),
       baseRim: new THREE.MeshStandardMaterial({
-        color: 0x2a2f35,
-        metalness: 0.25,
-        roughness: 0.72,
+        color: 0x22262b,
+        metalness: 0.3,
+        roughness: 0.68,
       }),
     },
     // Player 2: Glossy Obsidian Black
     green: {
       primary: new THREE.MeshPhysicalMaterial({
-        color: 0x16191e,
+        color: 0x111317,
         metalness: 0.88,
-        roughness: 0.11,
+        roughness: 0.1,
         clearcoat: 1.0,
         clearcoatRoughness: 0.04,
         envMapIntensity: 1.75,
       }),
       accentRing: new THREE.MeshPhysicalMaterial({
-        color: 0x5c6470,
+        color: 0x7b8491,
         metalness: 0.92,
-        roughness: 0.36,
-        envMapIntensity: 1.35,
+        roughness: 0.32,
+        envMapIntensity: 1.38,
       }),
       baseRim: new THREE.MeshStandardMaterial({
         color: 0x54181c, // subtle deep luxury felt base trim inspired by reference pawn
@@ -160,45 +161,45 @@ export function createSharedPawnResources(
     // Player 3: Champagne Gold
     yellow: {
       primary: new THREE.MeshPhysicalMaterial({
-        color: 0xe2c58e,
+        color: 0xe6c47f,
         metalness: 0.95,
         roughness: 0.13,
-        clearcoat: 0.75,
+        clearcoat: 0.78,
         clearcoatRoughness: 0.08,
-        envMapIntensity: 1.5,
+        envMapIntensity: 1.55,
       }),
       accentRing: new THREE.MeshPhysicalMaterial({
-        color: 0x8f7039,
+        color: 0x8a672a,
         metalness: 0.88,
-        roughness: 0.4,
-        envMapIntensity: 1.15,
+        roughness: 0.38,
+        envMapIntensity: 1.18,
       }),
       baseRim: new THREE.MeshStandardMaterial({
-        color: 0x3b2c15,
-        metalness: 0.2,
-        roughness: 0.78,
+        color: 0x332510,
+        metalness: 0.22,
+        roughness: 0.76,
       }),
     },
     // Player 4: Steel Platinum
     blue: {
       primary: new THREE.MeshPhysicalMaterial({
-        color: 0x677e96,
+        color: 0x55708c,
         metalness: 0.92,
-        roughness: 0.19,
-        clearcoat: 0.6,
-        clearcoatRoughness: 0.12,
-        envMapIntensity: 1.45,
+        roughness: 0.18,
+        clearcoat: 0.64,
+        clearcoatRoughness: 0.11,
+        envMapIntensity: 1.48,
       }),
       accentRing: new THREE.MeshPhysicalMaterial({
-        color: 0xc8d9ea,
+        color: 0xd0e1f2,
         metalness: 0.94,
-        roughness: 0.45,
-        envMapIntensity: 1.25,
+        roughness: 0.4,
+        envMapIntensity: 1.28,
       }),
       baseRim: new THREE.MeshStandardMaterial({
-        color: 0x1b2633,
-        metalness: 0.25,
-        roughness: 0.75,
+        color: 0x162230,
+        metalness: 0.28,
+        roughness: 0.74,
       }),
     },
   };
@@ -290,7 +291,7 @@ export function createPawnEntity(
 
   // 2. Weighted lower felt/bevel base foot
   const baseFoot = new THREE.Mesh(res.baseFootGeometry, matSet.baseRim);
-  baseFoot.position.y = 0.012;
+  baseFoot.position.y = 0.014;
   baseFoot.castShadow = castShadows;
   baseFoot.receiveShadow = true;
   visualGroup.add(baseFoot);
@@ -303,13 +304,13 @@ export function createPawnEntity(
 
   // 4. Contrasting machined collar accent ring
   const collarRing = new THREE.Mesh(res.collarRingGeometry, matSet.accentRing);
-  collarRing.position.y = 0.85;
+  collarRing.position.y = 1.042;
   collarRing.castShadow = castShadows;
   visualGroup.add(collarRing);
 
-  // 5. Mirror-polished spherical head
+  // 5. Mirror-polished spherical head (proportionally enlarged for instant readability)
   const headMesh = new THREE.Mesh(res.headGeometry, matSet.primary);
-  headMesh.position.y = 1.125;
+  headMesh.position.y = 1.385;
   headMesh.castShadow = castShadows;
   headMesh.receiveShadow = true;
   visualGroup.add(headMesh);
@@ -317,20 +318,20 @@ export function createPawnEntity(
   // 6. Crisp engraved numeral medallion on top-front of sphere for unambiguous #1-#4 selection
   if (showNumberBadge) {
     const badge = new THREE.Mesh(res.badgeGeometry, res.badgeMaterials[color][tokenIndex]);
-    badge.position.set(0, 1.345, 0.01);
+    badge.position.set(0, 1.662, 0.016);
     badge.rotation.x = -Math.PI / 2.25;
     visualGroup.add(badge);
   }
 
   // 7. Subtle metallic champagne selection ring (visible only when selectable)
   const selectRing = new THREE.Mesh(res.selectRingGeometry, res.selectRingMaterial);
-  selectRing.position.y = 0.036;
+  selectRing.position.y = 0.04;
   selectRing.visible = false;
   group.add(selectRing);
 
   // 8. Dedicated simplified raycasting cylinder on layer 1 for effortless mobile/desktop picking
   const hitProxy = new THREE.Mesh(res.hitProxyGeometry, res.hitProxyMaterial);
-  hitProxy.position.y = 0.72;
+  hitProxy.position.y = 0.9;
   hitProxy.layers.set(1);
   hitProxy.userData = {
     entityType: 'pawn',

@@ -111,36 +111,36 @@ const PAWN_STYLE_ACCENT: Record<
   }
 > = {
   red: {
-    stroke: 'rgba(42, 47, 52, 0.52)',
-    collarHighlight: 'rgba(255, 255, 255, 0.88)',
-    rimUnder: '#B8C0C7',
+    stroke: 'rgba(28, 33, 38, 0.72)',
+    collarHighlight: 'rgba(255, 255, 255, 0.92)',
+    rimUnder: '#485058',
     badgeBg: '#F6F8F9',
     badgeText: '#14171A',
-    badgeBorder: 'rgba(65, 72, 79, 0.45)',
+    badgeBorder: 'rgba(42, 48, 54, 0.65)',
   },
   green: {
-    stroke: 'rgba(255, 255, 255, 0.24)',
-    collarHighlight: 'rgba(205, 213, 222, 0.55)',
+    stroke: 'rgba(255, 255, 255, 0.34)',
+    collarHighlight: 'rgba(215, 223, 232, 0.65)',
     rimUnder: '#3F4650',
     badgeBg: '#0E1013',
     badgeText: '#F3F4F6',
-    badgeBorder: 'rgba(255, 255, 255, 0.35)',
+    badgeBorder: 'rgba(255, 255, 255, 0.42)',
   },
   yellow: {
-    stroke: 'rgba(72, 52, 22, 0.58)',
-    collarHighlight: 'rgba(255, 249, 232, 0.88)',
-    rimUnder: '#9F7E46',
+    stroke: 'rgba(58, 40, 14, 0.72)',
+    collarHighlight: 'rgba(255, 249, 232, 0.9)',
+    rimUnder: '#8A6B35',
     badgeBg: '#231B0F',
     badgeText: '#F8E7C1',
-    badgeBorder: 'rgba(232, 206, 156, 0.65)',
+    badgeBorder: 'rgba(232, 206, 156, 0.72)',
   },
   blue: {
-    stroke: 'rgba(22, 31, 42, 0.62)',
-    collarHighlight: 'rgba(226, 238, 249, 0.78)',
-    rimUnder: '#4E6277',
+    stroke: 'rgba(16, 24, 34, 0.75)',
+    collarHighlight: 'rgba(226, 238, 249, 0.82)',
+    rimUnder: '#3B5066',
     badgeBg: '#1B2633',
     badgeText: '#E2ECF5',
-    badgeBorder: 'rgba(176, 198, 218, 0.55)',
+    badgeBorder: 'rgba(176, 198, 218, 0.64)',
   },
 };
 
@@ -168,7 +168,7 @@ export function MetallicPawn({
   const headFill = `url(#${prefix}-head-${color})`;
 
   return (
-    <g transform="translate(0, 9) scale(0.88)">
+    <g transform="translate(0, 10) scale(1.08)">
       {/* Elliptical ground contact shadow anchored on the cell */}
       <ellipse cx={2} cy={22} rx={30} ry={12.5} fill={`url(#${prefix}-contact-shadow)`} />
 
@@ -181,7 +181,7 @@ export function MetallicPawn({
           ry={8.2}
           fill={accent.rimUnder}
           stroke={accent.stroke}
-          strokeWidth={1.1}
+          strokeWidth={1.35}
         />
 
         {/* Lower cylindrical base pedestal */}
@@ -189,7 +189,7 @@ export function MetallicPawn({
           d="M -25 18 C -25 24, 25 24, 25 18 L 25 12 C 25 18, -25 18, -25 12 Z"
           fill={bodyFill}
           stroke={accent.stroke}
-          strokeWidth={1.1}
+          strokeWidth={1.35}
         />
 
         {/* Domed shoulder & concave tapered pawn torso */}
@@ -203,7 +203,7 @@ export function MetallicPawn({
              C 25 17.8, -25 17.8, -25 12 Z"
           fill={bodyFill}
           stroke={accent.stroke}
-          strokeWidth={1.15}
+          strokeWidth={1.4}
         />
 
         {/* Crisp stepped metallic ring groove around base */}
@@ -211,9 +211,9 @@ export function MetallicPawn({
           d="M -23.5 11.5 C -12 16, 12 16, 23.5 11.5"
           fill="none"
           stroke={accent.collarHighlight}
-          strokeWidth={1.4}
+          strokeWidth={1.5}
           strokeLinecap="round"
-          opacity={0.7}
+          opacity={0.75}
         />
 
         {/* Vertical specular reflection streak along the tapered torso */}
@@ -223,56 +223,56 @@ export function MetallicPawn({
           stroke="#FFFFFF"
           strokeWidth={2.6}
           strokeLinecap="round"
-          opacity={color === 'green' ? 0.34 : 0.52}
+          opacity={color === 'green' ? 0.38 : 0.56}
         />
 
         {/* Sculpted flared collar ring beneath neck */}
         <ellipse
           cx={0}
           cy={-24.5}
-          rx={14.5}
-          ry={4.6}
+          rx={15.2}
+          ry={4.8}
           fill={bodyFill}
           stroke={accent.stroke}
-          strokeWidth={1.1}
+          strokeWidth={1.3}
         />
         <path
-          d="M -11.5 -25.4 C -4 -23.4, 4 -23.4, 11.5 -25.4"
+          d="M -12 -25.4 C -4 -23.4, 4 -23.4, 12 -25.4"
           fill="none"
           stroke={accent.collarHighlight}
-          strokeWidth={1.3}
+          strokeWidth={1.4}
           strokeLinecap="round"
           opacity={0.85}
         />
 
-        {/* Spherical polished metallic head */}
+        {/* Proportionally enlarged spherical polished metallic head */}
         <circle
           cx={0}
-          cy={-40.5}
-          r={15.2}
+          cy={-41.8}
+          r={16.5}
           fill={headFill}
           stroke={accent.stroke}
-          strokeWidth={1.15}
+          strokeWidth={1.4}
         />
 
         {/* Crisp crescent studio reflection on upper-left of sphere */}
         <ellipse
-          cx={-5.2}
-          cy={-45.5}
-          rx={4.8}
-          ry={2.8}
-          transform="rotate(-32 -5.2 -45.5)"
+          cx={-5.6}
+          cy={-47.2}
+          rx={5.2}
+          ry={3.1}
+          transform="rotate(-32 -5.6 -47.2)"
           fill="#FFFFFF"
-          opacity={color === 'green' ? 0.62 : 0.85}
+          opacity={color === 'green' ? 0.65 : 0.88}
         />
         {/* Secondary soft rim bounce light on lower-right of sphere */}
         <path
-          d="M 4.5 -30.5 A 12 12 0 0 0 11.5 -37"
+          d="M 4.8 -31 A 13 13 0 0 0 12.5 -38"
           fill="none"
           stroke="#FFFFFF"
-          strokeWidth={1.5}
+          strokeWidth={1.6}
           strokeLinecap="round"
-          opacity={color === 'green' ? 0.28 : 0.45}
+          opacity={color === 'green' ? 0.3 : 0.48}
         />
       </g>
 

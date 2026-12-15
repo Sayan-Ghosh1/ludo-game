@@ -10,14 +10,13 @@ import {
   getTokenBoardPoint,
 } from '../../lib/ludoRules';
 import {
-  BOARD_TOP_Y,
   boardCoordToWorld,
   createStudioEnvironment,
   detectWebGLCapabilities,
   disposeObject3D,
   scheduleAfterSoftwareDraw,
 } from './three/webglUtils';
-import { CELL_DISC_TOP_Y, buildLuxuryMetallicBoard } from './three/boardBuilder';
+import { CELL_DISC_TOP_Y, DICE_PAD_TOP_Y, buildLuxuryMetallicBoard } from './three/boardBuilder';
 import {
   PawnEntity,
   createPawnEntity,
@@ -91,19 +90,19 @@ interface DiceAnimState {
 const STACK_OFFSETS_3D: Record<number, Array<[number, number]>> = {
   1: [[0, 0]],
   2: [
-    [-0.22, -0.1],
-    [0.22, 0.1],
+    [-0.24, -0.1],
+    [0.24, 0.1],
   ],
   3: [
-    [0, -0.18],
-    [-0.22, 0.14],
-    [0.22, 0.14],
+    [0, -0.2],
+    [-0.23, 0.15],
+    [0.23, 0.15],
   ],
   4: [
-    [-0.2, -0.16],
-    [0.2, -0.16],
-    [-0.2, 0.16],
-    [0.2, 0.16],
+    [-0.22, -0.17],
+    [0.22, -0.17],
+    [-0.22, 0.17],
+    [0.22, 0.17],
   ],
 };
 
@@ -115,7 +114,7 @@ const DICE_YARD_ANCHORS: Record<PlayerColor, { x: number; z: number }> = {
   blue: boardCoordToWorld(3.0, 12.0),
 };
 
-// Exact physical bounds of the 15.84x15.84 aluminium slab plus upright sculpted pawns
+// Exact physical bounds of the 15.84x15.84 aluminium slab plus enlarged upright sculpted pawns
 const BOARD_FIT_POINTS: ReadonlyArray<THREE.Vector3> = [
   new THREE.Vector3(-7.92, 0.24, -7.92),
   new THREE.Vector3(7.92, 0.24, -7.92),
@@ -125,10 +124,10 @@ const BOARD_FIT_POINTS: ReadonlyArray<THREE.Vector3> = [
   new THREE.Vector3(7.92, -0.22, -7.92),
   new THREE.Vector3(-7.92, -0.22, 7.92),
   new THREE.Vector3(7.92, -0.22, 7.92),
-  new THREE.Vector3(-6.6, 1.55, -6.6),
-  new THREE.Vector3(6.6, 1.55, -6.6),
-  new THREE.Vector3(-6.6, 1.55, 6.6),
-  new THREE.Vector3(6.6, 1.55, 6.6),
+  new THREE.Vector3(-6.6, 1.9, -6.6),
+  new THREE.Vector3(6.6, 1.9, -6.6),
+  new THREE.Vector3(-6.6, 1.9, 6.6),
+  new THREE.Vector3(6.6, 1.9, 6.6),
 ];
 
 function getResponsiveFov(viewportWidth: number): number {
@@ -441,10 +440,10 @@ export function LudoBoard3D({
       }
     }
 
-    // Build Actual 3D Mirror-Chrome Silver Die on the Board
+    // Build Actual 3D Mirror-Chrome Silver Die seated flush on the recessed yard dice pad
     const dice3D = createLuxuryDice3D(reducedQuality, enableShadows);
     const initialAnchor = DICE_YARD_ANCHORS[livePropsRef.current.currentTurnColor];
-    dice3D.root.position.set(initialAnchor.x, BOARD_TOP_Y, initialAnchor.z);
+    dice3D.root.position.set(initialAnchor.x, DICE_PAD_TOP_Y, initialAnchor.z);
     const initialDieVal = livePropsRef.current.diceValue ?? 6;
     const diceTargetQuat = new THREE.Quaternion();
     getDiceTargetQuaternion(initialDieVal, 0.28, diceTargetQuat);
@@ -683,7 +682,7 @@ export function LudoBoard3D({
 
         const finalX = info.x + ox;
         const finalZ = info.z + oz;
-        anim.targetScale = group.length === 1 ? 1 : group.length === 2 ? 0.87 : 0.78;
+        anim.targetScale = group.length === 1 ? 1 : group.length === 2 ? 0.78 : 0.68;
 
         if (info.relPos !== anim.lastRelPos) {
           const prevPos = anim.lastRelPos;

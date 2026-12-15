@@ -76,19 +76,19 @@ function DirectionArrow({
 const STACK_OFFSETS: Record<number, Array<[number, number]>> = {
   1: [[0, 0]],
   2: [
-    [-20, -8],
-    [20, 10],
+    [-22, -8],
+    [22, 10],
   ],
   3: [
-    [0, -16],
-    [-20, 13],
-    [20, 13],
+    [0, -18],
+    [-22, 14],
+    [22, 14],
   ],
   4: [
-    [-19, -15],
-    [19, -15],
-    [-19, 15],
-    [19, 15],
+    [-21, -16],
+    [21, -16],
+    [-21, 16],
+    [21, 16],
   ],
 };
 
@@ -214,7 +214,7 @@ export function LudoBoard2D({
         const count = Math.min(group.length, 4);
         const offsets = STACK_OFFSETS[count] ?? STACK_OFFSETS[4];
         const [ox, oy] = offsets[idxInGroup % offsets.length];
-        const scale = group.length === 1 ? 1.06 : group.length === 2 ? 0.9 : 0.78;
+        const scale = group.length === 1 ? 1.0 : group.length === 2 ? 0.78 : 0.68;
         return {
           ...item,
           finalX: item.x + ox,
@@ -267,22 +267,35 @@ export function LudoBoard2D({
             <rect x="610" y="610" width="280" height="280" rx="26" />
           </clipPath>
           <linearGradient id="lb2d-metal-base" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor="#D7DADA" />
-            <stop offset="22%" stopColor="#C2C6C7" />
-            <stop offset="48%" stopColor="#AEB2B3" />
-            <stop offset="76%" stopColor="#929798" />
-            <stop offset="100%" stopColor="#777D7F" />
+            <stop offset="0%" stopColor="#C4C8C9" />
+            <stop offset="24%" stopColor="#B6BBBB" />
+            <stop offset="50%" stopColor="#AEB3B4" />
+            <stop offset="78%" stopColor="#999FA1" />
+            <stop offset="100%" stopColor="#848A8C" />
           </linearGradient>
           <radialGradient id="lb2d-cell-pearl" cx="34%" cy="28%" r="74%">
+            <stop offset="0%" stopColor="#E2E4E4" />
+            <stop offset="58%" stopColor="#D4D7D7" />
+            <stop offset="100%" stopColor="#BDC2C3" />
+          </radialGradient>
+          <radialGradient id="lb2d-cell-safe" cx="34%" cy="28%" r="74%">
+            <stop offset="0%" stopColor="#8F9598" />
+            <stop offset="58%" stopColor="#777D80" />
+            <stop offset="100%" stopColor="#5D6366" />
+          </radialGradient>
+          <radialGradient id="lb2d-dice-pad" cx="36%" cy="30%" r="74%">
+            <stop offset="0%" stopColor="#343940" />
+            <stop offset="58%" stopColor="#22262B" />
+            <stop offset="100%" stopColor="#14171A" />
+          </radialGradient>
+          <radialGradient id="lb2d-mini-die" cx="32%" cy="26%" r="76%">
             <stop offset="0%" stopColor="#FFFFFF" />
-            <stop offset="62%" stopColor="#F1F3F4" />
-            <stop offset="100%" stopColor="#D7DBDD" />
+            <stop offset="52%" stopColor="#E4E8EB" />
+            <stop offset="100%" stopColor="#B8C0C5" />
           </radialGradient>
-          <radialGradient id="lb2d-cell-safe" cx="35%" cy="28%" r="74%">
-            <stop offset="0%" stopColor="#E6E9EB" />
-            <stop offset="60%" stopColor="#C7CCCE" />
-            <stop offset="100%" stopColor="#9DA3A6" />
-          </radialGradient>
+          <filter id="lb2d-cell-shadow" x="-18%" y="-18%" width="136%" height="142%">
+            <feDropShadow dx="0" dy="2.5" stdDeviation="2.2" floodColor="#1A1E21" floodOpacity="0.28" />
+          </filter>
           <radialGradient id="lb2d-cell-red" cx="32%" cy="26%" r="76%">
             <stop offset="0%" stopColor="#FFFFFF" />
             <stop offset="52%" stopColor="#E7EBEE" />
@@ -361,10 +374,30 @@ export function LudoBoard2D({
                   cy={cy}
                   r={CELL_RADIUS}
                   fill={isStar ? 'url(#lb2d-cell-safe)' : 'url(#lb2d-cell-pearl)'}
-                  stroke={isStar ? 'rgba(55, 62, 66, 0.45)' : 'rgba(90, 96, 100, 0.24)'}
-                  strokeWidth={2}
+                  stroke={isStar ? '#4B5053' : '#7D8486'}
+                  strokeWidth={isStar ? 3.2 : 3}
+                  filter="url(#lb2d-cell-shadow)"
                 />
-                {isStar && <StarEmblem cx={cx} cy={cy} fill="#464D53" />}
+                {!isStar && (
+                  <circle
+                    cx={cx}
+                    cy={cy}
+                    r={CELL_RADIUS - 3.2}
+                    fill="none"
+                    stroke="#E2E4E4"
+                    strokeOpacity={0.72}
+                    strokeWidth={1.4}
+                    pointerEvents="none"
+                  />
+                )}
+                {isStar && (
+                  <StarEmblem
+                    cx={cx}
+                    cy={cy}
+                    fill="#E2E4E4"
+                    stroke="rgba(22, 26, 30, 0.58)"
+                  />
+                )}
               </g>
             );
           })}
@@ -388,7 +421,8 @@ export function LudoBoard2D({
                 r={CELL_RADIUS}
                 fill={`url(#lb2d-cell-${color})`}
                 stroke={COLOR_META[color].cellStroke}
-                strokeWidth={2.4}
+                strokeWidth={2.8}
+                filter="url(#lb2d-cell-shadow)"
               />
             ))
           )}
@@ -398,6 +432,15 @@ export function LudoBoard2D({
             const isActive = activeColors.includes(color);
             const player = playerByColor.get(color);
             const meta = COLOR_META[color];
+            const dieVal = diceValue ?? 6;
+            const miniPips: Record<number, Array<[number, number]>> = {
+              1: [[0, 0]],
+              2: [[-14, -14], [14, 14]],
+              3: [[-14, -14], [0, 0], [14, 14]],
+              4: [[-14, -14], [14, -14], [-14, 14], [14, 14]],
+              5: [[-14, -14], [14, -14], [0, 0], [-14, 14], [14, 14]],
+              6: [[-14, -16], [14, -16], [-14, 0], [14, 0], [-14, 16], [14, 16]],
+            };
 
             return (
               <g key={`yard-${color}`} opacity={isActive ? 1 : 0.42}>
@@ -408,9 +451,40 @@ export function LudoBoard2D({
                   height={496}
                   rx={44}
                   fill="rgba(255, 255, 255, 0.14)"
-                  stroke={isTurn ? '#FFFFFF' : 'rgba(52, 57, 61, 0.24)'}
-                  strokeWidth={isTurn ? 4.5 : 2.2}
+                  stroke={isTurn ? '#FFFFFF' : 'rgba(52, 57, 61, 0.28)'}
+                  strokeWidth={isTurn ? 4.5 : 2.4}
                 />
+
+                {/* Distinct Recessed Dark Gunmetal Dice Staging Pad at Yard Center */}
+                <circle
+                  cx={x + 300}
+                  cy={y + 300}
+                  r={64}
+                  fill="url(#lb2d-dice-pad)"
+                  stroke={isTurn ? '#E2C99A' : '#929899'}
+                  strokeWidth={isTurn ? 4.2 : 2.8}
+                  filter="url(#lb2d-cell-shadow)"
+                />
+
+                {/* High-contrast chrome die resting on the active player's staging pad */}
+                {isTurn && (
+                  <g transform={`translate(${x + 300}, ${y + 300})`}>
+                    <rect
+                      x={-34}
+                      y={-34}
+                      width={68}
+                      height={68}
+                      rx={14}
+                      fill="url(#lb2d-mini-die)"
+                      stroke="#6E757A"
+                      strokeWidth={2.4}
+                    />
+                    {(miniPips[dieVal] ?? miniPips[6]).map(([px, py], pIdx) => (
+                      <circle key={pIdx} cx={px} cy={py} r={5.4} fill="#08090B" />
+                    ))}
+                  </g>
+                )}
+
                 {HOME_YARD_SLOTS[color].map(([r, c], idx) => (
                   <circle
                     key={`pad-${color}-${idx}`}
@@ -419,7 +493,8 @@ export function LudoBoard2D({
                     r={46}
                     fill={`url(#lb2d-cell-${color})`}
                     stroke={meta.cellStroke}
-                    strokeWidth={2.6}
+                    strokeWidth={2.8}
+                    filter="url(#lb2d-cell-shadow)"
                   />
                 ))}
                 <text
