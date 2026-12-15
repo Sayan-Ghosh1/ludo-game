@@ -36,7 +36,6 @@ export function Lobby({ roomCode, onNavigate, onNotify }: LobbyProps) {
     handleLeaveRoom,
   } = useRealtimeRoom(roomCode, userId, nickname);
 
-  // Automatically enter Game screen when host starts the match
   useEffect(() => {
     if (room?.status === 'playing' || room?.status === 'finished') {
       onNavigate({ page: 'game', roomCode: room.code });
@@ -56,9 +55,9 @@ export function Lobby({ roomCode, onNavigate, onNotify }: LobbyProps) {
 
   if (loading) {
     return (
-      <div className="max-w-3xl mx-auto px-4 sm:px-6 py-16 text-center space-y-3">
-        <div className="w-8 h-8 border-2 border-amber-400 border-t-transparent rounded-full animate-spin mx-auto" />
-        <p className="text-sm text-slate-400">Connecting to lobby {roomCode}...</p>
+      <div className="max-w-3xl mx-auto px-4 sm:px-6 py-20 text-center space-y-3">
+        <div className="w-7 h-7 border-2 border-white/80 border-t-transparent rounded-full animate-spin mx-auto" />
+        <p className="text-sm text-[#A1A1AA]">Connecting to lobby {roomCode}...</p>
       </div>
     );
   }
@@ -73,7 +72,7 @@ export function Lobby({ roomCode, onNavigate, onNotify }: LobbyProps) {
         <button
           type="button"
           onClick={() => onNavigate({ page: 'home' })}
-          className="px-5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-sm font-semibold cursor-pointer"
+          className="px-5 py-2.5 rounded-full bg-[#181818] hover:bg-[#222222] border border-white/[0.1] text-white text-sm font-medium cursor-pointer"
         >
           Return Home
         </button>
@@ -82,154 +81,153 @@ export function Lobby({ roomCode, onNavigate, onNotify }: LobbyProps) {
   }
 
   return (
-    <div className="max-w-4xl mx-auto px-4 sm:px-6 py-8 sm:py-10 space-y-6">
-      {/* Header row */}
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h1 className="font-display text-2xl sm:text-3xl font-bold text-white">
-            Waiting Lobby
-          </h1>
-          <div className="flex items-center gap-2.5 text-xs text-slate-400 mt-1">
-            <span>{room.mode === 'private' ? 'Private Room' : 'Public Matchmaking'}</span>
-            <span aria-hidden="true">·</span>
-            <span className="tabular-nums">
-              {players.length} of {room.max_players} Players Joined
-            </span>
-            <span aria-hidden="true">·</span>
-            <ConnectionBadge state={connectionState} onRetry={reconcile} />
-          </div>
-        </div>
-
-        <button
-          type="button"
-          onClick={onLeave}
-          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-800/90 hover:bg-rose-950/70 hover:text-rose-200 border border-slate-700/80 text-slate-300 text-sm font-semibold transition-colors whitespace-nowrap cursor-pointer"
-        >
-          <LogOut className="w-4 h-4" />
-          Leave Room
-        </button>
-      </div>
-
-      <ErrorBanner
-        error={error}
-        onDismiss={clearError}
-        onOpenSetup={() => setShowSetupModal(true)}
-      />
-
-      {/* Room Code & Share Invite */}
-      <RoomCodeCard
-        code={room.code}
-        onNotify={(title, desc) => onNotify(title, desc, 'success')}
-      />
-
-      {/* Color Selection */}
-      {currentPlayer && (
-        <div className="rounded-2xl bg-[#121A2C] border border-slate-800 p-5 sm:p-6 space-y-3">
-          <div className="flex items-center justify-between">
-            <h2 className="font-display text-base font-bold text-white">Your Token Color</h2>
-            <span className="text-xs text-slate-400">Duplicate colors are locked</span>
-          </div>
-          <ColorPicker
-            selectedColor={currentPlayer.color}
-            takenColors={takenColors}
-            disabled={actionBusy}
-            onSelect={(c) => {
-              playSound('click');
-              handleSelectColor(c);
-            }}
-          />
-        </div>
-      )}
-
-      {/* Joined Players Roster */}
-      <div className="rounded-2xl bg-[#121A2C] border border-slate-800 p-5 sm:p-6 space-y-4">
-        <div className="flex items-center justify-between">
-          <h2 className="font-display text-base font-bold text-white flex items-center gap-2">
-            <Users className="w-4.5 h-4.5 text-amber-400" />
-            Players ({players.length}/{room.max_players})
-          </h2>
-          <span className="text-xs text-slate-400">
-            {players.length < 2 ? 'Waiting for at least 1 more player...' : 'Ready to launch'}
-          </span>
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          {players.map((p) => {
-            const meta = COLOR_META[p.color];
-            const isOnline = onlineUserIds.has(p.user_id) || p.user_id === userId;
-            const isPlayerHost = p.user_id === room.host_id;
-            return (
-              <div
-                key={p.id}
-                className="flex items-center justify-between gap-3 p-3.5 rounded-xl bg-[#0D1424] border border-slate-800/90"
-              >
-                <div className="flex items-center gap-3 min-w-0">
-                  <Avatar nickname={p.nickname} color={p.color} size="md" />
-                  <div className="min-w-0">
-                    <div className="flex items-center gap-1.5">
-                      <span className="font-semibold text-sm text-white truncate">
-                        {p.nickname}
-                      </span>
-                      {p.user_id === userId && (
-                        <span className="text-xs text-amber-400 font-medium">(You)</span>
-                      )}
-                      {isPlayerHost && (
-                        <Crown className="w-3.5 h-3.5 text-amber-400 shrink-0" aria-label="Host" />
-                      )}
-                    </div>
-                    <div className="flex items-center gap-2 text-xs text-slate-400 mt-0.5">
-                      <span className={`font-medium ${meta.textClass}`}>{meta.label}</span>
-                      <span aria-hidden="true">·</span>
-                      <span>{isOnline ? 'Connected' : 'Reconnecting'}</span>
-                    </div>
-                  </div>
-                </div>
-
-                {isOnline ? (
-                  <Wifi className="w-4 h-4 text-emerald-400 shrink-0" aria-label="Online" />
-                ) : (
-                  <WifiOff className="w-4 h-4 text-slate-500 shrink-0" aria-label="Offline" />
-                )}
-              </div>
-            );
-          })}
-
-          {/* Open seat placeholders */}
-          {Array.from({ length: Math.max(0, room.max_players - players.length) }).map((_, i) => (
-            <div
-              key={`empty-${i}`}
-              className="flex items-center justify-center p-3.5 rounded-xl border border-dashed border-slate-800 text-xs text-slate-500"
-            >
-              Open Seat — Share code {room.code}
+    <div className="ambient-stage">
+      <div className="max-w-4xl mx-auto px-4 sm:px-6 py-8 sm:py-12 space-y-6">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <h1 className="font-display text-3xl sm:text-[2.25rem] font-medium tracking-[-0.015em] text-white leading-tight">
+              Waiting Lobby
+            </h1>
+            <div className="flex flex-wrap items-center gap-2.5 font-ui text-xs text-[#A1A1AA] mt-1.5">
+              <span>{room.mode === 'private' ? 'Private Room' : 'Public Matchmaking'}</span>
+              <span aria-hidden="true">·</span>
+              <span className="font-numeric">
+                {players.length} of {room.max_players} Players
+              </span>
+              <span aria-hidden="true">·</span>
+              <ConnectionBadge state={connectionState} onRetry={reconcile} />
             </div>
-          ))}
-        </div>
-      </div>
+          </div>
 
-      {/* Host Start Controls */}
-      <div className="rounded-2xl bg-[#121A2C] border border-slate-800 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <p className="text-sm text-slate-300">
-          {isHost
-            ? players.length < 2
-              ? 'Invite at least one friend to enable Start Game.'
-              : 'Everyone is seated. Start the match whenever you are ready.'
-            : 'Waiting for the room host to start the match...'}
-        </p>
-
-        {isHost && (
           <button
             type="button"
-            disabled={!canStart}
-            onClick={() => {
-              playSound('click');
-              handleStartGame();
-            }}
-            className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm transition-colors disabled:opacity-50 whitespace-nowrap cursor-pointer"
+            onClick={onLeave}
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#141414] hover:bg-rose-950/50 hover:border-rose-500/30 hover:text-rose-200 border border-white/[0.1] text-zinc-300 text-xs sm:text-sm font-medium transition-colors whitespace-nowrap cursor-pointer"
           >
-            <Play className="w-4 h-4 fill-current" />
-            {actionBusy ? 'Starting...' : 'Start Game'}
+            <LogOut className="w-3.5 h-3.5" />
+            Leave Room
           </button>
+        </div>
+
+        <ErrorBanner
+          error={error}
+          onDismiss={clearError}
+          onOpenSetup={() => setShowSetupModal(true)}
+        />
+
+        <RoomCodeCard
+          code={room.code}
+          onNotify={(title, desc) => onNotify(title, desc, 'success')}
+        />
+
+        {currentPlayer && (
+          <div className="surface-card rounded-2xl p-5 sm:p-6 space-y-3.5">
+            <div className="flex items-center justify-between">
+              <h2 className="font-heading text-lg font-medium text-white">Your Token Color</h2>
+              <span className="font-ui text-xs text-[#71717A]">Duplicate colors are locked</span>
+            </div>
+            <ColorPicker
+              selectedColor={currentPlayer.color}
+              takenColors={takenColors}
+              disabled={actionBusy}
+              onSelect={(c) => {
+                playSound('click');
+                handleSelectColor(c);
+              }}
+            />
+          </div>
         )}
+
+        <div className="surface-card rounded-2xl p-5 sm:p-6 space-y-4">
+          <div className="flex items-center justify-between">
+            <h2 className="font-heading text-lg font-medium text-white flex items-center gap-2">
+              <Users className="w-4 h-4 text-[#E2C99A]" />
+              <span>Players</span>
+              <span className="font-numeric text-sm text-[#A1A1AA]">
+                ({players.length}/{room.max_players})
+              </span>
+            </h2>
+            <span className="font-ui text-xs text-[#71717A]">
+              {players.length < 2 ? 'Waiting for at least 1 more player...' : 'Ready to start'}
+            </span>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            {players.map((p) => {
+              const meta = COLOR_META[p.color];
+              const isOnline = onlineUserIds.has(p.user_id) || p.user_id === userId;
+              const isPlayerHost = p.user_id === room.host_id;
+              return (
+                <div
+                  key={p.id}
+                  className="flex items-center justify-between gap-3 p-3.5 rounded-xl bg-[#0A0A0A] border border-white/[0.07]"
+                >
+                  <div className="flex items-center gap-3 min-w-0">
+                    <Avatar nickname={p.nickname} color={p.color} size="md" />
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-1.5">
+                        <span className="font-ui font-semibold text-sm text-white truncate">
+                          {p.nickname}
+                        </span>
+                        {p.user_id === userId && (
+                          <span className="font-ui text-xs text-[#E2C99A] font-medium">(You)</span>
+                        )}
+                        {isPlayerHost && (
+                          <Crown className="w-3.5 h-3.5 text-[#E2C99A] shrink-0" aria-label="Host" />
+                        )}
+                      </div>
+                      <div className="flex items-center gap-2 font-ui text-xs text-[#71717A] mt-0.5">
+                        <span className={`font-medium ${meta.textClass}`}>{meta.label}</span>
+                        <span aria-hidden="true">·</span>
+                        <span>{isOnline ? 'Connected' : 'Reconnecting'}</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  {isOnline ? (
+                    <Wifi className="w-4 h-4 text-emerald-400 shrink-0" aria-label="Online" />
+                  ) : (
+                    <WifiOff className="w-4 h-4 text-zinc-600 shrink-0" aria-label="Offline" />
+                  )}
+                </div>
+              );
+            })}
+
+            {Array.from({ length: Math.max(0, room.max_players - players.length) }).map((_, i) => (
+              <div
+                key={`empty-${i}`}
+                className="flex items-center justify-center p-3.5 rounded-xl border border-dashed border-white/[0.08] text-xs text-[#71717A]"
+              >
+                Open Seat · Share code {room.code}
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div className="surface-card rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <p className="text-sm text-[#A1A1AA]">
+            {isHost
+              ? players.length < 2
+                ? 'Invite at least one friend to enable Start Game.'
+                : 'Everyone is seated. Launch the match whenever you are ready.'
+              : 'Waiting for the room host to start the match...'}
+          </p>
+
+          {isHost && (
+            <button
+              type="button"
+              disabled={!canStart}
+              onClick={() => {
+                playSound('click');
+                handleStartGame();
+              }}
+              className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-white hover:bg-zinc-200 text-[#050505] font-semibold text-sm transition-colors disabled:opacity-40 whitespace-nowrap cursor-pointer"
+            >
+              <Play className="w-4 h-4 fill-current" />
+              {actionBusy ? 'Starting...' : 'Start Game'}
+            </button>
+          )}
+        </div>
       </div>
     </div>
   );

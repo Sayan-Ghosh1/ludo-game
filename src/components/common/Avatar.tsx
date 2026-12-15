@@ -19,13 +19,14 @@ export function Avatar({ nickname, color, size = 'md' }: AvatarProps) {
   const meta = COLOR_META[color];
   return (
     <div
-      className={`${SIZE_MAP[size]} rounded-xl font-display font-bold text-white flex items-center justify-center shrink-0 shadow-sm border border-white/15`}
-      style={{
-        background: `linear-gradient(135deg, ${meta.lightHex}, ${meta.darkHex})`,
-      }}
+      className={`relative ${SIZE_MAP[size]} rounded-full bg-[#181818] border border-white/[0.12] font-ui font-semibold tracking-[0.02em] text-white flex items-center justify-center shrink-0`}
       aria-hidden="true"
     >
-      {getInitials(nickname)}
+      <span>{getInitials(nickname)}</span>
+      <span
+        className="absolute -bottom-0.5 -right-0.5 w-3.5 h-3.5 rounded-full border-[1.5px] border-white/35 shadow-sm"
+        style={{ background: meta.swatchGradient }}
+      />
     </div>
   );
 }

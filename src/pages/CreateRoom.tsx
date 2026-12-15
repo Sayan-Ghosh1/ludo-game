@@ -51,128 +51,125 @@ export function CreateRoom({ onNavigate, onNotify }: CreateRoomProps) {
   };
 
   return (
-    <div className="max-w-2xl mx-auto px-4 sm:px-6 py-10 space-y-6">
-      <button
-        type="button"
-        onClick={() => onNavigate({ page: 'home' })}
-        className="inline-flex items-center gap-2 text-sm font-medium text-slate-400 hover:text-white transition-colors cursor-pointer"
-      >
-        <ArrowLeft className="w-4 h-4" />
-        Back to Home
-      </button>
+    <div className="ambient-stage">
+      <div className="max-w-2xl mx-auto px-4 sm:px-6 py-10 sm:py-12 space-y-6">
+        <button
+          type="button"
+          onClick={() => onNavigate({ page: 'home' })}
+          className="inline-flex items-center gap-2 text-sm font-medium text-[#A1A1AA] hover:text-white transition-colors cursor-pointer"
+        >
+          <ArrowLeft className="w-4 h-4" />
+          Back to Home
+        </button>
 
-      <div>
-        <h1 className="font-display text-3xl font-bold text-white">Create a Game Room</h1>
-        <p className="text-sm text-slate-400 mt-1.5">
-          Configure your table, pick your starting color, and share the generated 6-character code.
-        </p>
-      </div>
-
-      <ErrorBanner
-        error={error}
-        onDismiss={() => setError(null)}
-        onOpenSetup={() => setShowSetupModal(true)}
-      />
-
-      <form
-        onSubmit={handleSubmit}
-        className="rounded-2xl bg-[#121A2C] border border-slate-800 p-6 sm:p-8 space-y-6"
-      >
-        {/* Nickname */}
         <div>
-          <label htmlFor="create-nickname" className="block text-sm font-semibold text-slate-200 mb-2">
-            Your Nickname
-          </label>
-          <input
-            id="create-nickname"
-            type="text"
-            required
-            maxLength={24}
-            value={nickname}
-            onChange={(e) => setNicknameLocal(e.target.value)}
-            placeholder="Enter your display name"
-            className="w-full px-4 py-3 rounded-xl bg-[#0B101B] border border-slate-700/80 text-white placeholder-slate-500 text-sm focus:outline-none focus:border-amber-400"
-          />
+          <h1 className="font-display text-3xl sm:text-[2.25rem] font-medium tracking-[-0.015em] text-white leading-tight">
+            Create a Game Room
+          </h1>
+          <p className="font-body text-sm sm:text-[15px] text-[#A1A1AA] mt-2 leading-relaxed">
+            Configure your table, pick your starting color, and share your 6-character code.
+          </p>
         </div>
 
-        {/* Room Mode */}
-        <div>
-          <span className="block text-sm font-semibold text-slate-200 mb-2">Room Access</span>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <button
-              type="button"
-              onClick={() => setMode('private')}
-              className={`p-4 rounded-xl border text-left transition-colors cursor-pointer ${
-                mode === 'private'
-                  ? 'bg-[#19253D] border-amber-400 text-white'
-                  : 'bg-[#0B101B] border-slate-800 text-slate-300 hover:border-slate-700'
-              }`}
-            >
-              <div className="flex items-center gap-2 font-semibold text-sm">
-                <Lock className="w-4 h-4 text-amber-400" />
-                Private Room
-              </div>
-              <p className="text-xs text-slate-400 mt-1">
-                Only friends with your 6-character code or invite link can join.
-              </p>
-            </button>
+        <ErrorBanner
+          error={error}
+          onDismiss={() => setError(null)}
+          onOpenSetup={() => setShowSetupModal(true)}
+        />
 
-            <button
-              type="button"
-              onClick={() => setMode('public')}
-              className={`p-4 rounded-xl border text-left transition-colors cursor-pointer ${
-                mode === 'public'
-                  ? 'bg-[#19253D] border-amber-400 text-white'
-                  : 'bg-[#0B101B] border-slate-800 text-slate-300 hover:border-slate-700'
-              }`}
-            >
-              <div className="flex items-center gap-2 font-semibold text-sm">
-                <Globe className="w-4 h-4 text-emerald-400" />
-                Public Matchmaking
-              </div>
-              <p className="text-xs text-slate-400 mt-1">
-                Listed in open rooms so online players can join automatically.
-              </p>
-            </button>
+        <form onSubmit={handleSubmit} className="surface-card rounded-2xl p-6 sm:p-8 space-y-6">
+          <div>
+            <label htmlFor="create-nickname" className="block text-xs font-medium text-[#A1A1AA] mb-2">
+              Your Nickname
+            </label>
+            <input
+              id="create-nickname"
+              type="text"
+              required
+              maxLength={24}
+              value={nickname}
+              onChange={(e) => setNicknameLocal(e.target.value)}
+              placeholder="Enter your display name"
+              className="w-full px-4 py-3 rounded-xl bg-[#0A0A0A] border border-white/[0.09] text-white placeholder-[#71717A] text-sm focus:outline-none focus:border-white/30 transition-colors"
+            />
           </div>
-        </div>
 
-        {/* Max Players */}
-        <div>
-          <span className="block text-sm font-semibold text-slate-200 mb-2">Maximum Players</span>
-          <div className="grid grid-cols-3 gap-3">
-            {[2, 3, 4].map((count) => (
+          <div>
+            <span className="block text-xs font-medium text-[#A1A1AA] mb-2">Room Access</span>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <button
-                key={count}
                 type="button"
-                onClick={() => setMaxPlayers(count)}
-                className={`py-3 px-4 rounded-xl border font-semibold text-sm tabular-nums transition-colors cursor-pointer ${
-                  maxPlayers === count
-                    ? 'bg-[#19253D] border-amber-400 text-amber-300'
-                    : 'bg-[#0B101B] border-slate-800 text-slate-300 hover:border-slate-700'
+                onClick={() => setMode('private')}
+                className={`p-4 rounded-xl border text-left transition-all cursor-pointer ${
+                  mode === 'private'
+                    ? 'bg-[#181818] border-white/35 text-white'
+                    : 'bg-[#0A0A0A] border-white/[0.08] text-zinc-400 hover:border-white/[0.16]'
                 }`}
               >
-                {count} Players
+                <div className="flex items-center gap-2 font-ui font-semibold text-sm text-white">
+                  <Lock className="w-4 h-4 text-[#E2C99A]" />
+                  Private Room
+                </div>
+                <p className="font-body text-[13px] text-[#71717A] mt-1.5 leading-relaxed">
+                  Only friends with your 6-character code or invite link can join.
+                </p>
               </button>
-            ))}
+
+              <button
+                type="button"
+                onClick={() => setMode('public')}
+                className={`p-4 rounded-xl border text-left transition-all cursor-pointer ${
+                  mode === 'public'
+                    ? 'bg-[#181818] border-white/35 text-white'
+                    : 'bg-[#0A0A0A] border-white/[0.08] text-zinc-400 hover:border-white/[0.16]'
+                }`}
+              >
+                <div className="flex items-center gap-2 font-ui font-semibold text-sm text-white">
+                  <Globe className="w-4 h-4 text-[#E2C99A]" />
+                  Public Matchmaking
+                </div>
+                <p className="font-body text-[13px] text-[#71717A] mt-1.5 leading-relaxed">
+                  Listed in open rooms so online players can join automatically.
+                </p>
+              </button>
+            </div>
           </div>
-        </div>
 
-        {/* Host Color */}
-        <div>
-          <span className="block text-sm font-semibold text-slate-200 mb-2">Select Your Color</span>
-          <ColorPicker selectedColor={color} onSelect={setColor} />
-        </div>
+          <div>
+            <span className="block font-ui text-xs font-medium tracking-[0.02em] text-[#A1A1AA] mb-2">Maximum Players</span>
+            <div className="grid grid-cols-3 gap-3">
+              {[2, 3, 4].map((count) => (
+                <button
+                  key={count}
+                  type="button"
+                  onClick={() => setMaxPlayers(count)}
+                  className={`py-3 px-4 rounded-xl border font-numeric font-medium text-sm transition-all cursor-pointer ${
+                    maxPlayers === count
+                      ? 'bg-[#181818] border-white/35 text-white'
+                      : 'bg-[#0A0A0A] border-white/[0.08] text-zinc-400 hover:border-white/[0.16] hover:text-white'
+                  }`}
+                >
+                  {count} Players
+                </button>
+              ))}
+            </div>
+          </div>
 
-        <button
-          type="submit"
-          disabled={submitting}
-          className="w-full inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm transition-colors disabled:opacity-60 cursor-pointer"
-        >
-          <PlusCircle className="w-4.5 h-4.5" />
-          {submitting ? 'Creating Room...' : 'Create Room & Open Lobby'}
-        </button>
-      </form>
+          <div>
+            <span className="block font-ui text-xs font-medium tracking-[0.02em] text-[#A1A1AA] mb-2">Select Your Color</span>
+            <ColorPicker selectedColor={color} onSelect={setColor} />
+          </div>
+
+          <button
+            type="submit"
+            disabled={submitting}
+            className="w-full inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-full bg-white hover:bg-zinc-200 text-[#050505] font-semibold text-sm transition-colors disabled:opacity-60 cursor-pointer"
+          >
+            <PlusCircle className="w-4 h-4" />
+            {submitting ? 'Creating Room...' : 'Create Room & Open Lobby'}
+          </button>
+        </form>
+      </div>
     </div>
   );
 }

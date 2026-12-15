@@ -47,10 +47,12 @@ export function RoomCodeCard({ code, onNotify }: RoomCodeCardProps) {
   };
 
   return (
-    <div className="rounded-2xl bg-[#121A2C] border border-slate-800 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+    <div className="surface-card rounded-2xl p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
       <div>
-        <p className="text-xs font-medium text-slate-400">Room Invitation Code</p>
-        <p className="font-mono text-3xl sm:text-4xl font-bold tracking-[0.22em] text-amber-400 mt-1 tabular-nums">
+        <p className="font-ui text-[11px] font-medium uppercase tracking-[0.14em] text-[#A1A1AA]">
+          Room Invitation Code
+        </p>
+        <p className="font-mono text-3xl sm:text-4xl font-semibold tracking-[0.22em] text-[#E2C99A] mt-1.5 tabular-nums">
           {code}
         </p>
       </div>
@@ -59,16 +61,16 @@ export function RoomCodeCard({ code, onNotify }: RoomCodeCardProps) {
         <button
           type="button"
           onClick={handleCopyCode}
-          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-100 text-sm font-semibold transition-colors whitespace-nowrap cursor-pointer"
+          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-[#181818] hover:bg-[#222222] border border-white/[0.1] text-white text-xs sm:text-sm font-medium transition-colors whitespace-nowrap cursor-pointer"
         >
-          {copiedCode ? <Check className="w-4 h-4 text-emerald-400" /> : <Copy className="w-4 h-4" />}
+          {copiedCode ? <Check className="w-4 h-4 text-emerald-400" /> : <Copy className="w-4 h-4 text-zinc-400" />}
           {copiedCode ? 'Copied' : 'Copy Code'}
         </button>
 
         <button
           type="button"
           onClick={handleShareInvite}
-          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-sm font-semibold transition-colors whitespace-nowrap cursor-pointer"
+          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-white hover:bg-zinc-200 text-[#050505] text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap cursor-pointer"
         >
           {copiedLink ? <Check className="w-4 h-4" /> : <Share2 className="w-4 h-4" />}
           {copiedLink ? 'Link Copied' : 'Share Invite'}

@@ -14,34 +14,34 @@ interface Dice3DProps {
 const PIP_MAP: Record<number, Array<[number, number]>> = {
   1: [[50, 50]],
   2: [
-    [28, 28],
-    [72, 72],
+    [29, 29],
+    [71, 71],
   ],
   3: [
-    [28, 28],
+    [29, 29],
     [50, 50],
-    [72, 72],
+    [71, 71],
   ],
   4: [
-    [28, 28],
-    [72, 28],
-    [28, 72],
-    [72, 72],
+    [29, 29],
+    [71, 29],
+    [29, 71],
+    [71, 71],
   ],
   5: [
-    [28, 28],
-    [72, 28],
+    [29, 29],
+    [71, 29],
     [50, 50],
-    [28, 72],
-    [72, 72],
+    [29, 71],
+    [71, 71],
   ],
   6: [
-    [28, 25],
-    [72, 25],
-    [28, 50],
-    [72, 50],
-    [28, 75],
-    [72, 75],
+    [29, 25],
+    [71, 25],
+    [29, 50],
+    [71, 50],
+    [29, 75],
+    [71, 75],
   ],
 };
 
@@ -55,38 +55,139 @@ export function Dice3D({ value, rolling, canRoll, activeColor, onRoll }: Dice3DP
       type="button"
       onClick={() => canRoll && onRoll()}
       disabled={!canRoll}
-      aria-label={canRoll ? 'Roll dice' : `Dice showing ${displayValue}`}
+      aria-label={canRoll ? 'Roll metallic dice' : `Metallic dice showing ${displayValue}`}
       animate={
         rolling
           ? {
-              rotate: [0, -16, 18, -12, 10, 0],
-              scale: [1, 1.1, 0.94, 1.08, 1],
+              rotate: [0, -18, 22, -14, 12, 0],
+              scale: [1, 1.09, 0.94, 1.07, 1],
             }
           : { rotate: 0, scale: 1 }
       }
-      transition={{ duration: 0.42, ease: 'easeInOut' }}
+      transition={{ duration: 0.44, ease: 'easeInOut' }}
       whileTap={canRoll ? { scale: 0.93 } : undefined}
-      className={`relative w-18 h-18 sm:w-20 sm:h-20 rounded-2xl p-1.5 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 ${
+      className={`relative w-[76px] h-[76px] sm:w-[84px] sm:h-[84px] rounded-[20px] p-[2.5px] transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E2C99A]/60 shrink-0 ${
         canRoll
-          ? 'cursor-pointer shadow-lg hover:brightness-105'
-          : 'cursor-not-allowed opacity-80'
+          ? 'cursor-pointer shadow-[0_18px_36px_-10px_rgba(0,0,0,0.92),0_0_0_1px_rgba(255,255,255,0.16)] hover:brightness-105'
+          : 'cursor-not-allowed opacity-75 shadow-[0_10px_24px_-10px_rgba(0,0,0,0.85)]'
       }`}
       style={{
         background: canRoll
-          ? `linear-gradient(145deg, ${colorMeta.lightHex}, ${colorMeta.darkHex})`
-          : '#24304A',
+          ? `linear-gradient(140deg, ${colorMeta.lightHex} 0%, ${colorMeta.hex} 48%, ${colorMeta.darkHex} 100%)`
+          : 'linear-gradient(140deg, #4B5056 0%, #272A2E 55%, #16181A 100%)',
       }}
     >
-      <div className="w-full h-full rounded-xl bg-gradient-to-br from-white via-slate-50 to-slate-200 shadow-inner flex items-center justify-center">
-        <svg viewBox="0 0 100 100" className="w-full h-full">
+      <div className="relative w-full h-full rounded-[17.5px] overflow-hidden bg-[#AEB2B3]">
+        <svg viewBox="0 0 100 100" className="w-full h-full block">
+          <defs>
+            {/* Polished Chrome Cube Outer Bevel */}
+            <linearGradient id="dice-chrome-outer" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stopColor="#FFFFFF" />
+              <stop offset="18%" stopColor="#DDE1E4" />
+              <stop offset="42%" stopColor="#9FA5AA" />
+              <stop offset="68%" stopColor="#666C71" />
+              <stop offset="86%" stopColor="#C8CDD1" />
+              <stop offset="100%" stopColor="#585E63" />
+            </linearGradient>
+
+            {/* Satin Silver Domed Top Face */}
+            <radialGradient id="dice-chrome-face" cx="30%" cy="24%" r="78%">
+              <stop offset="0%" stopColor="#FFFFFF" />
+              <stop offset="28%" stopColor="#E6E9EC" />
+              <stop offset="62%" stopColor="#B8BEC2" />
+              <stop offset="88%" stopColor="#8E9599" />
+              <stop offset="100%" stopColor="#72787D" />
+            </radialGradient>
+
+            {/* High-Contrast Specular Corner Sheen (matching chrome dice reflection) */}
+            <linearGradient id="dice-specular-arc" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.92" />
+              <stop offset="35%" stopColor="#FFFFFF" stopOpacity="0.22" />
+              <stop offset="70%" stopColor="#14171A" stopOpacity="0.18" />
+              <stop offset="100%" stopColor="#FFFFFF" stopOpacity="0.4" />
+            </linearGradient>
+
+            {/* Deep Milled Obsidian Pip */}
+            <radialGradient id="dice-pip-obsidian" cx="62%" cy="64%" r="65%">
+              <stop offset="0%" stopColor="#2A2E33" />
+              <stop offset="42%" stopColor="#101215" />
+              <stop offset="100%" stopColor="#040506" />
+            </radialGradient>
+          </defs>
+
+          {/* Outer Chrome Chamfer Body */}
+          <rect x="0" y="0" width="100" height="100" rx="22" fill="url(#dice-chrome-outer)" />
+
+          {/* Subtle dark mirror reflection corner accent on bevel */}
+          <path
+            d="M 10 86 Q 48 96 88 86 L 84 94 Q 50 100 14 94 Z"
+            fill="#14171A"
+            opacity="0.32"
+          />
+
+          {/* Recessed Domed Brushed Chrome Inner Face */}
+          <rect
+            x="6.5"
+            y="6.5"
+            width="87"
+            height="87"
+            rx="17"
+            fill="url(#dice-chrome-face)"
+            stroke="url(#dice-specular-arc)"
+            strokeWidth="2.2"
+          />
+
+          {/* Crisp Upper-Left Specular Edge Glint */}
+          <path
+            d="M 18 12.5 L 74 12.5"
+            stroke="#FFFFFF"
+            strokeWidth="2.4"
+            strokeLinecap="round"
+            opacity="0.82"
+          />
+          <path
+            d="M 12.5 22 L 12.5 64"
+            stroke="#FFFFFF"
+            strokeWidth="1.8"
+            strokeLinecap="round"
+            opacity="0.55"
+          />
+
+          {/* Recessed Dark Obsidian Pips with Fine Lower Rim Highlight */}
           {pips.map(([cx, cy], idx) => (
-            <circle
-              key={idx}
-              cx={cx}
-              cy={cy}
-              r={9.5}
-              fill={displayValue === 6 ? colorMeta.hex : '#0F172A'}
-            />
+            <g key={idx}>
+              {/* Subtle bright lower-right machined bevel rim around each recessed pip */}
+              <circle
+                cx={cx + 0.9}
+                cy={cy + 1.1}
+                r={8.4}
+                fill="none"
+                stroke="#FFFFFF"
+                strokeOpacity={0.62}
+                strokeWidth={1.3}
+              />
+              {/* Deep milled pip cavity */}
+              <circle
+                cx={cx}
+                cy={cy}
+                r={8.4}
+                fill="url(#dice-pip-obsidian)"
+                stroke="#060708"
+                strokeWidth={0.9}
+              />
+              {/* Subtle champagne glint on a rolled 6 */}
+              {displayValue === 6 && (
+                <circle
+                  cx={cx}
+                  cy={cy}
+                  r={8.4}
+                  fill="none"
+                  stroke="#E2C99A"
+                  strokeOpacity={0.48}
+                  strokeWidth={1.1}
+                />
+              )}
+            </g>
           ))}
         </svg>
       </div>

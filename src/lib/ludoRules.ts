@@ -6,9 +6,13 @@ export const COLOR_META: Record<
   PlayerColor,
   {
     label: string;
+    shortLabel: string;
     hex: string;
     lightHex: string;
     darkHex: string;
+    swatchGradient: string;
+    cellFill: string;
+    cellStroke: string;
     softBg: string;
     ringClass: string;
     textClass: string;
@@ -16,44 +20,64 @@ export const COLOR_META: Record<
   }
 > = {
   red: {
-    label: 'Red',
-    hex: '#E11D48',
-    lightHex: '#FB7185',
-    darkHex: '#9F1239',
-    softBg: 'rgba(225, 29, 72, 0.16)',
-    ringClass: 'ring-rose-500',
-    textClass: 'text-rose-400',
-    badgeBg: 'bg-rose-600',
+    label: 'Chrome Silver',
+    shortLabel: 'Chrome',
+    hex: '#D4D8DC',
+    lightHex: '#FFFFFF',
+    darkHex: '#7A8188',
+    swatchGradient:
+      'radial-gradient(circle at 32% 28%, #FFFFFF 0%, #E2E5E8 38%, #9AA0A6 75%, #5C6268 100%)',
+    cellFill: '#F4F6F7',
+    cellStroke: '#7A8187',
+    softBg: 'rgba(226, 229, 232, 0.14)',
+    ringClass: 'ring-zinc-300',
+    textClass: 'text-zinc-200',
+    badgeBg: 'bg-zinc-300',
   },
   green: {
-    label: 'Green',
-    hex: '#10B981',
-    lightHex: '#34D399',
-    darkHex: '#047857',
-    softBg: 'rgba(16, 185, 129, 0.16)',
-    ringClass: 'ring-emerald-500',
-    textClass: 'text-emerald-400',
-    badgeBg: 'bg-emerald-600',
+    label: 'Obsidian Black',
+    shortLabel: 'Obsidian',
+    hex: '#1C1F24',
+    lightHex: '#6B7280',
+    darkHex: '#050608',
+    swatchGradient:
+      'radial-gradient(circle at 32% 28%, #737B86 0%, #24282E 38%, #0E1013 76%, #040506 100%)',
+    cellFill: '#111316',
+    cellStroke: '#4B525C',
+    softBg: 'rgba(63, 68, 76, 0.22)',
+    ringClass: 'ring-zinc-500',
+    textClass: 'text-zinc-400',
+    badgeBg: 'bg-zinc-900',
   },
   yellow: {
-    label: 'Yellow',
-    hex: '#F59E0B',
-    lightHex: '#FBBF24',
-    darkHex: '#B45309',
-    softBg: 'rgba(245, 158, 11, 0.16)',
-    ringClass: 'ring-amber-400',
-    textClass: 'text-amber-400',
-    badgeBg: 'bg-amber-500',
+    label: 'Champagne Gold',
+    shortLabel: 'Gold',
+    hex: '#D6B882',
+    lightHex: '#FFF5DC',
+    darkHex: '#846736',
+    swatchGradient:
+      'radial-gradient(circle at 32% 28%, #FFF8E7 0%, #E2C99A 38%, #B08E54 75%, #6E5429 100%)',
+    cellFill: '#D4B67E',
+    cellStroke: '#8A6B38',
+    softBg: 'rgba(226, 201, 154, 0.16)',
+    ringClass: 'ring-[#E2C99A]',
+    textClass: 'text-[#E2C99A]',
+    badgeBg: 'bg-[#C9AA71]',
   },
   blue: {
-    label: 'Blue',
-    hex: '#2563EB',
-    lightHex: '#60A5FA',
-    darkHex: '#1D4ED8',
-    softBg: 'rgba(37, 99, 235, 0.16)',
-    ringClass: 'ring-blue-500',
-    textClass: 'text-blue-400',
-    badgeBg: 'bg-blue-600',
+    label: 'Steel Platinum',
+    shortLabel: 'Platinum',
+    hex: '#5F7185',
+    lightHex: '#CBD8E6',
+    darkHex: '#2A3644',
+    swatchGradient:
+      'radial-gradient(circle at 32% 28%, #DCE7F2 0%, #7F93A8 40%, #445568 76%, #202B38 100%)',
+    cellFill: '#556679',
+    cellStroke: '#2E3B4A',
+    softBg: 'rgba(116, 138, 161, 0.18)',
+    ringClass: 'ring-slate-400',
+    textClass: 'text-slate-300',
+    badgeBg: 'bg-slate-600',
   },
 };
 

@@ -19,13 +19,13 @@ export function ConnectionBadge({ state, onRetry }: ConnectionBadgeProps) {
     },
     connecting: {
       label: 'Connecting...',
-      textClass: 'text-amber-300',
-      icon: <RefreshCw className="w-3.5 h-3.5 text-amber-300 animate-spin" />,
+      textClass: 'text-[#E2C99A]',
+      icon: <RefreshCw className="w-3.5 h-3.5 text-[#E2C99A] animate-spin" />,
     },
     reconnecting: {
       label: 'Reconnecting...',
-      textClass: 'text-amber-300',
-      icon: <RefreshCw className="w-3.5 h-3.5 text-amber-300 animate-spin" />,
+      textClass: 'text-[#E2C99A]',
+      icon: <RefreshCw className="w-3.5 h-3.5 text-[#E2C99A] animate-spin" />,
     },
     disconnected: {
       label: 'Offline',
@@ -37,14 +37,14 @@ export function ConnectionBadge({ state, onRetry }: ConnectionBadgeProps) {
   const current = config[state];
 
   return (
-    <div className="inline-flex items-center gap-2 text-xs font-medium whitespace-nowrap">
+    <div className="inline-flex items-center gap-1.5 text-xs font-medium whitespace-nowrap">
       {current.icon}
       <span className={current.textClass}>{current.label}</span>
       {state === 'disconnected' && onRetry && (
         <button
           type="button"
           onClick={onRetry}
-          className="text-amber-400 hover:text-amber-300 underline underline-offset-2 ml-1 cursor-pointer"
+          className="text-white hover:text-[#E2C99A] underline underline-offset-2 ml-1 cursor-pointer"
         >
           Retry
         </button>

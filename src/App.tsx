@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
 import { AppRoute, ToastMessage } from './types/ludo';
 import { AuthProvider, useAuth } from './contexts/AuthContext';
 import { SoundProvider } from './contexts/SoundContext';
@@ -6,6 +7,7 @@ import { Navbar } from './components/layout/Navbar';
 import { Footer } from './components/layout/Footer';
 import { ToastContainer } from './components/common/ToastContainer';
 import { SupabaseSetupModal } from './components/common/SupabaseSetupModal';
+import { ErrorBoundary } from './components/common/ErrorBoundary';
 import { Home } from './pages/Home';
 import { CreateRoom } from './pages/CreateRoom';
 import { JoinRoom } from './pages/JoinRoom';
@@ -53,19 +55,21 @@ function AppShell() {
     setRoute(next);
     window.scrollTo({ top: 0, behavior: 'smooth' });
 
-    // Sync URL query string for seamless room share links & refresh reconnection
-    const url = new URL(window.location.href);
-    if (next.page === 'lobby' || next.page === 'game') {
-      url.searchParams.set('room', next.roomCode);
-      url.searchParams.set('view', next.page);
-    } else {
-      url.searchParams.delete('room');
-      url.searchParams.delete('view');
+    try {
+      const url = new URL(window.location.href);
+      if (next.page === 'lobby' || next.page === 'game') {
+        url.searchParams.set('room', next.roomCode);
+        url.searchParams.set('view', next.page);
+      } else {
+        url.searchParams.delete('room');
+        url.searchParams.delete('view');
+      }
+      window.history.replaceState({}, '', url.toString());
+    } catch {
+      // Ignore SecurityError in restricted iframe environments
     }
-    window.history.replaceState({}, '', url.toString());
   }, []);
 
-  // Support direct invite links (?room=ABC123) and browser refresh reconnection
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     const paramCode = normalizeRoomCode(params.get('room') ?? '');
@@ -116,9 +120,13 @@ function AppShell() {
   };
 
   const isImmersiveGame = route.page === 'game' || route.page === 'local';
+  const routeKey =
+    route.page === 'lobby' || route.page === 'game'
+      ? `${route.page}-${route.roomCode}`
+      : route.page;
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#0B101B] text-slate-100">
+    <div className="min-h-screen flex flex-col bg-[#050505] text-white">
       <Navbar
         currentPage={route.page}
         onNavigate={navigate}
@@ -126,29 +134,37 @@ function AppShell() {
       />
 
       <main className="flex-1">
-        {route.page === 'home' && <Home onNavigate={navigate} onNotify={notify} />}
-        {route.page === 'create' && <CreateRoom onNavigate={navigate} onNotify={notify} />}
-        {route.page === 'join' && (
-          <JoinRoom
-            initialCode={route.initialCode}
-            onNavigate={navigate}
-            onNotify={notify}
-          />
-        )}
-        {route.page === 'lobby' && (
-          <Lobby roomCode={route.roomCode} onNavigate={navigate} onNotify={notify} />
-        )}
-        {route.page === 'game' && (
-          <Game roomCode={route.roomCode} onNavigate={navigate} onNotify={notify} />
-        )}
-        {route.page === 'local' && <LocalGame onNavigate={navigate} onNotify={notify} />}
-        {route.page === 'rules' && <HowToPlay onNavigate={navigate} />}
-        {route.page === 'stats' && <Stats onNavigate={navigate} />}
+        <AnimatePresence mode="wait">
+          <motion.div
+            key={routeKey}
+            initial={{ opacity: 0, y: 6 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -4 }}
+            transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
+          >
+            {route.page === 'home' && <Home onNavigate={navigate} onNotify={notify} />}
+            {route.page === 'create' && <CreateRoom onNavigate={navigate} onNotify={notify} />}
+            {route.page === 'join' && (
+              <JoinRoom
+                initialCode={route.initialCode}
+                onNavigate={navigate}
+                onNotify={notify}
+              />
+            )}
+            {route.page === 'lobby' && (
+              <Lobby roomCode={route.roomCode} onNavigate={navigate} onNotify={notify} />
+            )}
+            {route.page === 'game' && (
+              <Game roomCode={route.roomCode} onNavigate={navigate} onNotify={notify} />
+            )}
+            {route.page === 'local' && <LocalGame onNavigate={navigate} onNotify={notify} />}
+            {route.page === 'rules' && <HowToPlay onNavigate={navigate} />}
+            {route.page === 'stats' && <Stats onNavigate={navigate} />}
+          </motion.div>
+        </AnimatePresence>
       </main>
 
-      {!isImmersiveGame && (
-        <Footer onNavigate={navigate} onOpenSetup={() => setShowSetupModal(true)} />
-      )}
+      {!isImmersiveGame && <Footer onNavigate={navigate} />}
 
       <ToastContainer toasts={toasts} onDismiss={dismissToast} />
       <SupabaseSetupModal open={showSetupModal} onClose={() => setShowSetupModal(false)} />
@@ -158,10 +174,12 @@ function AppShell() {
 
 export default function App() {
   return (
-    <SoundProvider>
-      <AuthProvider>
-        <AppShell />
-      </AuthProvider>
-    </SoundProvider>
+    <ErrorBoundary>
+      <SoundProvider>
+        <AuthProvider>
+          <AppShell />
+        </AuthProvider>
+      </SoundProvider>
+    </ErrorBoundary>
   );
 }

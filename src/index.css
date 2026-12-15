@@ -1,20 +1,59 @@
 @import "tailwindcss";
 
 @theme {
-  --font-display: "Outfit", system-ui, sans-serif;
-  --font-sans: "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-display: "Bodoni Moda", "Playfair Display", Georgia, serif;
+  --font-heading: "Playfair Display", Georgia, serif;
+  --font-ui: "Montserrat", system-ui, -apple-system, sans-serif;
+  --font-body: "Source Sans 3", system-ui, -apple-system, sans-serif;
+  --font-sans: "Source Sans 3", system-ui, -apple-system, sans-serif;
+  --font-accent: "Pinyon Script", cursive;
   --font-mono: "JetBrains Mono", ui-monospace, monospace;
 }
 
 @layer base {
-  html {
-    font-family: var(--font-sans);
-    scroll-behavior: smooth;
-    color-scheme: dark;
+  :root {
+    --bg-primary: #050505;
+    --bg-secondary: #0a0a0a;
+    --bg-card: #111111;
+    --bg-elevated: #181818;
+    --border-subtle: rgba(255, 255, 255, 0.08);
+    --border-hover: rgba(255, 255, 255, 0.18);
+    --accent-champagne: #e2c99a;
   }
 
-  h1, h2, h3, h4, .font-display {
+  html {
+    font-family: var(--font-body);
+    scroll-behavior: smooth;
+    color-scheme: dark;
+    background-color: #050505;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    background-color: #050505;
+    color: #ffffff;
+    overflow-x: hidden;
+    font-family: var(--font-body);
+  }
+
+  h1 {
     font-family: var(--font-display);
+    font-optical-sizing: auto;
+  }
+
+  h2, h3 {
+    font-family: var(--font-heading);
+    font-optical-sizing: auto;
+  }
+
+  h4 {
+    font-family: var(--font-ui);
+  }
+
+  nav, button, label, input, select, textarea {
+    font-family: var(--font-ui);
   }
 }
 
@@ -22,23 +61,57 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Custom subtle scrollbars for dark arena */
+.font-numeric {
+  font-family: var(--font-ui);
+  font-variant-numeric: tabular-nums;
+}
+
+.ambient-stage {
+  background-image: radial-gradient(
+    ellipse 75% 42% at 50% -8%,
+    rgba(255, 255, 255, 0.055),
+    rgba(226, 201, 154, 0.025) 38%,
+    transparent 72%
+  );
+}
+
+.surface-card {
+  background-color: #111111;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: 0 20px 50px -24px rgba(0, 0, 0, 0.75);
+}
+
+.surface-card-interactive {
+  background-color: #111111;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: 0 20px 50px -24px rgba(0, 0, 0, 0.75);
+  transition: border-color 180ms cubic-bezier(0.16, 1, 0.3, 1),
+    background-color 180ms cubic-bezier(0.16, 1, 0.3, 1),
+    transform 180ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.surface-card-interactive:hover {
+  background-color: #151515;
+  border-color: rgba(255, 255, 255, 0.18);
+}
+
+/* Minimal dark scrollbars */
 ::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
+  width: 7px;
+  height: 7px;
 }
 
 ::-webkit-scrollbar-track {
-  background: #0b101b;
+  background: #050505;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #24304a;
-  border-radius: 4px;
+  background: #222225;
+  border-radius: 999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #334366;
+  background: #36363b;
 }
 
 @media (prefers-reduced-motion: reduce) {

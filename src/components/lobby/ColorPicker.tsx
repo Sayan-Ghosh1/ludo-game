@@ -31,22 +31,22 @@ export function ColorPicker({
             onClick={() => onSelect(color)}
             className={`relative flex items-center justify-between gap-2 px-3.5 py-3 rounded-xl border text-left transition-all cursor-pointer disabled:cursor-not-allowed ${
               isSelected
-                ? 'bg-[#1A2540] border-white text-white shadow-md'
+                ? 'bg-[#1A1A1A] border-white/40 text-white'
                 : isTaken
-                  ? 'bg-[#0E1525] border-slate-800/80 text-slate-500 opacity-55'
-                  : 'bg-[#121A2C] border-slate-800 text-slate-200 hover:border-slate-600'
+                  ? 'bg-[#0A0A0A] border-white/[0.05] text-zinc-600 opacity-55'
+                  : 'bg-[#0E0E0E] border-white/[0.08] text-zinc-300 hover:border-white/[0.18] hover:text-white'
             }`}
           >
             <span className="flex items-center gap-2.5 min-w-0">
               <span
-                className="w-4 h-4 rounded-full shrink-0 border border-white/30"
-                style={{ backgroundColor: meta.hex }}
+                className="w-4 h-4 rounded-full shrink-0 border border-white/30 shadow-[inset_0_1px_2px_rgba(255,255,255,0.45)]"
+                style={{ background: meta.swatchGradient }}
               />
-              <span className="text-sm font-semibold truncate">{meta.label}</span>
+              <span className="text-sm font-medium truncate">{meta.label}</span>
             </span>
 
-            {isSelected && <Check className="w-4 h-4 text-amber-400 shrink-0" />}
-            {isTaken && <Lock className="w-3.5 h-3.5 text-slate-500 shrink-0" />}
+            {isSelected && <Check className="w-4 h-4 text-[#E2C99A] shrink-0" />}
+            {isTaken && <Lock className="w-3.5 h-3.5 text-zinc-600 shrink-0" />}
           </button>
         );
       })}

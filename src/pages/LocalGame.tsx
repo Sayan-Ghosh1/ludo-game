@@ -28,7 +28,6 @@ export function LocalGame({ onNavigate, onNotify }: LocalGameProps) {
   const [names, setNames] = useState<Record<PlayerColor, string>>(DEFAULT_NAMES);
 
   const selectedColors = useMemo<PlayerColor[]>(() => {
-    // 2 players sit diagonally opposite (Red vs Yellow) for classic Ludo symmetry!
     if (playerCount === 2) return ['red', 'yellow'];
     if (playerCount === 3) return ['red', 'green', 'yellow'];
     return [...PLAYER_COLORS];
@@ -44,15 +43,15 @@ export function LocalGame({ onNavigate, onNotify }: LocalGameProps) {
           break;
         case 'capture':
           playSound('capture');
-          onNotify('Token Captured!', event.message, 'warning');
+          onNotify('Token Captured', event.message, 'warning');
           break;
         case 'home_column':
           playSound('homeColumn');
-          onNotify('Home Column Reached!', event.message, 'info');
+          onNotify('Home Column Reached', event.message, 'info');
           break;
         case 'finish':
           playSound('finish');
-          onNotify('Token Finished!', event.message, 'success');
+          onNotify('Token Finished', event.message, 'success');
           break;
         case 'win':
           playSound('win');
@@ -90,91 +89,92 @@ export function LocalGame({ onNavigate, onNotify }: LocalGameProps) {
 
   if (!gameState) {
     return (
-      <div className="max-w-2xl mx-auto px-4 sm:px-6 py-10 space-y-6">
-        <button
-          type="button"
-          onClick={() => onNavigate({ page: 'home' })}
-          className="inline-flex items-center gap-2 text-sm font-medium text-slate-400 hover:text-white transition-colors cursor-pointer"
-        >
-          <ArrowLeft className="w-4 h-4" />
-          Back to Home
-        </button>
-
-        <div>
-          <h1 className="font-display text-3xl font-bold text-white">Pass &amp; Play (One Device)</h1>
-          <p className="text-sm text-slate-400 mt-1.5">
-            Play classic 2, 3, or 4 player Ludo together offline or in the same room on one screen.
-          </p>
-        </div>
-
-        <form
-          onSubmit={handleStart}
-          className="rounded-2xl bg-[#121A2C] border border-slate-800 p-6 sm:p-8 space-y-6"
-        >
-          <div>
-            <span className="block text-sm font-semibold text-slate-200 mb-2">Number of Players</span>
-            <div className="grid grid-cols-3 gap-3">
-              {([2, 3, 4] as const).map((count) => (
-                <button
-                  key={count}
-                  type="button"
-                  onClick={() => {
-                    playSound('click');
-                    setPlayerCount(count);
-                  }}
-                  className={`py-3 px-4 rounded-xl border font-semibold text-sm tabular-nums transition-colors cursor-pointer ${
-                    playerCount === count
-                      ? 'bg-[#19253D] border-amber-400 text-amber-300'
-                      : 'bg-[#0B101B] border-slate-800 text-slate-300 hover:border-slate-700'
-                  }`}
-                >
-                  {count} Players
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <div className="space-y-3">
-            <span className="block text-sm font-semibold text-slate-200">Player Names</span>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-              {selectedColors.map((color) => {
-                const meta = COLOR_META[color];
-                return (
-                  <div key={color} className="space-y-1.5">
-                    <label
-                      htmlFor={`local-${color}`}
-                      className="flex items-center gap-2 text-xs font-semibold text-slate-300"
-                    >
-                      <span
-                        className="w-3 h-3 rounded-full"
-                        style={{ backgroundColor: meta.hex }}
-                      />
-                      {meta.label} Player
-                    </label>
-                    <input
-                      id={`local-${color}`}
-                      type="text"
-                      maxLength={20}
-                      value={names[color]}
-                      onChange={(e) =>
-                        setNames((prev) => ({ ...prev, [color]: e.target.value }))
-                      }
-                      className="w-full px-3.5 py-2.5 rounded-xl bg-[#0B101B] border border-slate-700/80 text-white text-sm focus:outline-none focus:border-amber-400"
-                    />
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-
+      <div className="ambient-stage">
+        <div className="max-w-2xl mx-auto px-4 sm:px-6 py-10 sm:py-12 space-y-6">
           <button
-            type="submit"
-            className="w-full inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm transition-colors cursor-pointer"
+            type="button"
+            onClick={() => onNavigate({ page: 'home' })}
+            className="inline-flex items-center gap-2 text-sm font-medium text-[#A1A1AA] hover:text-white transition-colors cursor-pointer"
           >
-            <Play className="w-4 h-4 fill-current" />
-            Start Local Match
+            <ArrowLeft className="w-4 h-4" />
+            Back to Home
           </button>
-        </form>
+
+          <div>
+            <h1 className="font-display text-3xl sm:text-[2.25rem] font-medium tracking-[-0.015em] text-white leading-tight">
+              Pass &amp; Play
+            </h1>
+            <p className="font-body text-sm sm:text-[15px] text-[#A1A1AA] mt-2 leading-relaxed">
+              Play classic 2, 3, or 4 player Ludo together offline on a single device.
+            </p>
+          </div>
+
+          <form onSubmit={handleStart} className="surface-card rounded-2xl p-6 sm:p-8 space-y-6">
+            <div>
+              <span className="block font-ui text-xs font-medium tracking-[0.02em] text-[#A1A1AA] mb-2">Number of Players</span>
+              <div className="grid grid-cols-3 gap-3">
+                {([2, 3, 4] as const).map((count) => (
+                  <button
+                    key={count}
+                    type="button"
+                    onClick={() => {
+                      playSound('click');
+                      setPlayerCount(count);
+                    }}
+                    className={`py-3 px-4 rounded-xl border font-numeric font-medium text-sm transition-all cursor-pointer ${
+                      playerCount === count
+                        ? 'bg-[#181818] border-white/35 text-white'
+                        : 'bg-[#0A0A0A] border-white/[0.08] text-zinc-400 hover:border-white/[0.16] hover:text-white'
+                    }`}
+                  >
+                    {count} Players
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="space-y-3">
+              <span className="block text-xs font-medium text-[#A1A1AA]">Player Names</span>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                {selectedColors.map((color) => {
+                  const meta = COLOR_META[color];
+                  return (
+                    <div key={color} className="space-y-1.5">
+                      <label
+                        htmlFor={`local-${color}`}
+                        className="flex items-center gap-2 text-xs font-medium text-zinc-300"
+                      >
+                        <span
+                          className="w-3 h-3 rounded-full border border-white/30"
+                          style={{ background: meta.swatchGradient }}
+                        />
+                        {meta.label} Player
+                      </label>
+                      <input
+                        id={`local-${color}`}
+                        type="text"
+                        maxLength={20}
+                        value={names[color]}
+                        onChange={(e) =>
+                          setNames((prev) => ({ ...prev, [color]: e.target.value }))
+                        }
+                        className="w-full px-3.5 py-2.5 rounded-xl bg-[#0A0A0A] border border-white/[0.09] text-white text-sm focus:outline-none focus:border-white/30 transition-colors"
+                      />
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+
+            <button
+              type="submit"
+              className="w-full inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-full bg-white hover:bg-zinc-200 text-[#050505] font-semibold text-sm transition-colors cursor-pointer"
+            >
+              <Play className="w-4 h-4 fill-current" />
+              Start Local Match
+            </button>
+          </form>
+        </div>
       </div>
     );
   }
@@ -191,9 +191,9 @@ export function LocalGame({ onNavigate, onNotify }: LocalGameProps) {
 
   return (
     <div className="max-w-7xl mx-auto px-3 sm:px-6 py-4 sm:py-6 space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-[#121A2C] border border-slate-800 px-4 py-2.5">
-        <div className="flex items-center gap-2.5 text-xs sm:text-sm font-semibold text-white">
-          <Users className="w-4 h-4 text-amber-400" />
+      <div className="surface-card rounded-2xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-center gap-2.5 text-xs sm:text-sm font-medium text-white">
+          <Users className="w-4 h-4 text-[#E2C99A]" />
           <span>Pass &amp; Play · {players.length} Players</span>
         </div>
 
@@ -202,14 +202,14 @@ export function LocalGame({ onNavigate, onNotify }: LocalGameProps) {
             type="button"
             onClick={toggleMute}
             aria-label={muted ? 'Unmute sounds' : 'Mute sounds'}
-            className="p-2 rounded-lg bg-slate-800/80 hover:bg-slate-700 text-slate-300 hover:text-white cursor-pointer"
+            className="p-2 rounded-full bg-[#181818] hover:bg-[#242424] border border-white/[0.08] text-zinc-300 hover:text-white cursor-pointer"
           >
             {muted ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4" />}
           </button>
           <button
             type="button"
             onClick={rematch}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-800/80 hover:bg-slate-700 text-slate-200 text-xs font-semibold cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#181818] hover:bg-[#242424] border border-white/[0.08] text-zinc-200 text-xs font-medium cursor-pointer"
           >
             <RotateCcw className="w-3.5 h-3.5" />
             Restart
@@ -217,7 +217,7 @@ export function LocalGame({ onNavigate, onNotify }: LocalGameProps) {
           <button
             type="button"
             onClick={resetToSetup}
-            className="px-3 py-1.5 rounded-lg bg-slate-800/80 hover:bg-slate-700 text-slate-300 text-xs font-semibold cursor-pointer"
+            className="px-3.5 py-1.5 rounded-full bg-[#181818] hover:bg-[#242424] border border-white/[0.08] text-zinc-300 text-xs font-medium cursor-pointer"
           >
             Setup
           </button>
@@ -234,29 +234,34 @@ export function LocalGame({ onNavigate, onNotify }: LocalGameProps) {
             validTokenIndices={validTokenIndices}
             canInteract={gameState.turn_phase === 'move' && !diceRolling}
             diceValue={gameState.dice_value}
+            diceRolling={diceRolling}
+            canRoll={gameState.turn_phase === 'roll' && !diceRolling}
             lastEvent={gameState.last_event}
             onSelectToken={moveToken}
+            onRollDice={rollDice}
           />
         </div>
 
         <div className="lg:col-span-5 xl:col-span-4 space-y-4">
-          <div className="rounded-2xl bg-[#121A2C] border border-slate-800 p-4 sm:p-5 space-y-4">
+          <div className="surface-card rounded-2xl p-4 sm:p-5 space-y-4">
             <div className="flex items-center justify-between gap-4">
               <div className="min-w-0">
-                <p className="text-xs font-medium text-slate-400">Active Turn</p>
+                <p className="font-ui text-[11px] font-medium uppercase tracking-[0.12em] text-[#71717A]">
+                  Active Turn
+                </p>
                 <div className="flex items-center gap-2 mt-1">
                   <span
-                    className="w-3 h-3 rounded-full shrink-0"
-                    style={{ backgroundColor: turnMeta.hex }}
+                    className="w-3 h-3 rounded-full shrink-0 border border-white/30"
+                    style={{ background: turnMeta.swatchGradient }}
                   />
-                  <h2 className="font-display text-lg font-bold text-white truncate">
+                  <h2 className="font-ui text-lg font-semibold tracking-[-0.01em] text-white truncate">
                     {currentTurnPlayer.nickname}
                   </h2>
-                  <span className={`text-xs font-semibold ${turnMeta.textClass}`}>
+                  <span className={`font-ui text-xs font-medium ${turnMeta.textClass}`}>
                     {turnMeta.label}
                   </span>
                 </div>
-                <p className="text-xs text-slate-400 mt-1.5">
+                <p className="font-body text-[13px] text-[#A1A1AA] mt-1.5 leading-relaxed">
                   {gameState.turn_phase === 'roll'
                     ? 'Pass the device and roll the dice.'
                     : gameState.turn_phase === 'move'
@@ -278,7 +283,7 @@ export function LocalGame({ onNavigate, onNotify }: LocalGameProps) {
               type="button"
               disabled={gameState.turn_phase !== 'roll' || diceRolling}
               onClick={rollDice}
-              className="w-full py-3 px-5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm transition-colors disabled:opacity-45 cursor-pointer"
+              className="w-full py-3 px-5 rounded-full bg-white hover:bg-zinc-200 text-[#050505] font-semibold text-sm transition-colors disabled:bg-[#1A1A1A] disabled:text-zinc-500 disabled:border disabled:border-white/[0.06] cursor-pointer"
             >
               {diceRolling
                 ? 'Rolling Dice...'
@@ -288,14 +293,14 @@ export function LocalGame({ onNavigate, onNotify }: LocalGameProps) {
             </button>
 
             {gameState.turn_phase === 'move' && validTokenIndices.length > 0 && (
-              <div className="pt-2 border-t border-slate-800/90 flex flex-wrap items-center gap-2">
-                <span className="text-xs text-slate-400 mr-1">Move token:</span>
+              <div className="pt-3 border-t border-white/[0.07] flex flex-wrap items-center gap-2">
+                <span className="text-xs text-[#71717A] mr-1">Move token:</span>
                 {validTokenIndices.map((idx) => (
                   <button
                     key={idx}
                     type="button"
                     onClick={() => moveToken(idx)}
-                    className="px-3 py-1.5 rounded-lg bg-[#1B2741] hover:bg-amber-500 hover:text-slate-950 border border-amber-400/50 text-amber-300 font-mono text-xs font-bold transition-colors cursor-pointer"
+                    className="px-3 py-1.5 rounded-full bg-[#181818] hover:bg-white hover:text-[#050505] border border-white/[0.15] text-[#E2C99A] font-mono text-xs font-semibold transition-colors cursor-pointer"
                   >
                     #{idx + 1}
                   </button>
