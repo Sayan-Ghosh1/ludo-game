@@ -1,8 +1,23 @@
-type SoundEffect = 'click' | 'dice' | 'move' | 'capture' | 'homeColumn' | 'finish' | 'win' | 'turn';
+export type SoundEffect =
+  | 'click'
+  | 'dice'
+  | 'move'
+  | 'capture'
+  | 'homeColumn'
+  | 'finish'
+  | 'win'
+  | 'turn'
+  | 'carromStrike'
+  | 'carromClack'
+  | 'carromWall'
+  | 'carromPocket'
+  | 'carromQueen'
+  | 'carromFoul';
 
 class SoundEngine {
   private ctx: AudioContext | null = null;
   private muted: boolean = false;
+  private lastClackAt: number = 0;
 
   constructor() {
     try {
@@ -39,11 +54,12 @@ class SoundEngine {
     }
   }
 
-  play(effect: SoundEffect): void {
+  play(effect: SoundEffect, intensity = 1): void {
     const ctx = this.getContext();
     if (!ctx) return;
 
     const now = ctx.currentTime;
+    const clampedIntensity = Math.max(0.15, Math.min(1, intensity));
 
     switch (effect) {
       case 'click': {
@@ -91,6 +107,47 @@ class SoundEngine {
         this.tone(ctx, 680, 0.07, 'sine', 0.05, now);
         break;
       }
+      case 'carromStrike': {
+        // Crisp wooden acrylic flick
+        this.tone(ctx, 310 + clampedIntensity * 140, 0.045, 'triangle', 0.11 * clampedIntensity, now);
+        this.tone(ctx, 980 + clampedIntensity * 260, 0.025, 'sine', 0.06 * clampedIntensity, now);
+        break;
+      }
+      case 'carromClack': {
+        // Throttle rapid cluster clacks to avoid audio clipping
+        if (now - this.lastClackAt < 0.024) return;
+        this.lastClackAt = now;
+        const pitch = 1180 + Math.random() * 260;
+        this.tone(ctx, pitch, 0.028, 'triangle', 0.085 * clampedIntensity, now);
+        this.tone(ctx, pitch * 0.55, 0.038, 'sine', 0.055 * clampedIntensity, now);
+        break;
+      }
+      case 'carromWall': {
+        if (now - this.lastClackAt < 0.025) return;
+        this.lastClackAt = now;
+        this.tone(ctx, 185 + clampedIntensity * 55, 0.055, 'sine', 0.095 * clampedIntensity, now);
+        this.tone(ctx, 420, 0.025, 'triangle', 0.035 * clampedIntensity, now);
+        break;
+      }
+      case 'carromPocket': {
+        // Hollow drop into pocket net
+        this.tone(ctx, 290, 0.08, 'sine', 0.09, now);
+        this.tone(ctx, 195, 0.11, 'triangle', 0.08, now + 0.055);
+        this.tone(ctx, 540, 0.07, 'sine', 0.05, now + 0.09);
+        break;
+      }
+      case 'carromQueen': {
+        // Royal chord chime
+        [587.33, 739.99, 880, 1174.66].forEach((f, i) => {
+          this.tone(ctx, f, 0.16, 'triangle', 0.085, now + i * 0.055);
+        });
+        break;
+      }
+      case 'carromFoul': {
+        this.tone(ctx, 240, 0.13, 'sawtooth', 0.07, now);
+        this.tone(ctx, 175, 0.22, 'triangle', 0.085, now + 0.11);
+        break;
+      }
     }
   }
 
@@ -108,7 +165,7 @@ class SoundEngine {
     osc.frequency.setValueAtTime(freq, startTime);
 
     gain.gain.setValueAtTime(0.0001, startTime);
-    gain.gain.exponentialRampToValueAtTime(volume, startTime + 0.01);
+    gain.gain.exponentialRampToValueAtTime(Math.max(0.0002, volume), startTime + 0.008);
     gain.gain.exponentialRampToValueAtTime(0.0001, startTime + duration);
 
     osc.connect(gain);

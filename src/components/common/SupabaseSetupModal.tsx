@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Check, Copy, Database, X } from 'lucide-react';
 import migrationSql from '../../../supabase/migrations/001_initial_schema.sql?raw';
 import grantFixSql from '../../../supabase/migrations/003_fix_table_grants.sql?raw';
+import carromMigrationSql from '../../../supabase/migrations/004_carrom_schema.sql?raw';
 
 interface SupabaseSetupModalProps {
   open: boolean;
@@ -9,16 +10,23 @@ interface SupabaseSetupModalProps {
 }
 
 export function SupabaseSetupModal({ open, onClose }: SupabaseSetupModalProps) {
-  const [activeTab, setActiveTab] = useState<'grants' | 'full'>('grants');
+  const [activeTab, setActiveTab] = useState<'carrom' | 'grants' | 'full'>('carrom');
   const [copied, setCopied] = useState(false);
 
   if (!open) return null;
 
-  const activeSql = activeTab === 'grants' ? grantFixSql : migrationSql;
+  const activeSql =
+    activeTab === 'carrom'
+      ? carromMigrationSql
+      : activeTab === 'grants'
+        ? grantFixSql
+        : migrationSql;
   const activeFilename =
-    activeTab === 'grants'
-      ? 'supabase/migrations/003_fix_table_grants.sql'
-      : 'supabase/migrations/001_initial_schema.sql';
+    activeTab === 'carrom'
+      ? 'supabase/migrations/004_carrom_schema.sql'
+      : activeTab === 'grants'
+        ? 'supabase/migrations/003_fix_table_grants.sql'
+        : 'supabase/migrations/001_initial_schema.sql';
 
   const handleCopy = async () => {
     try {
@@ -56,20 +64,34 @@ export function SupabaseSetupModal({ open, onClose }: SupabaseSetupModalProps) {
         </div>
 
         <div className="p-6 overflow-y-auto space-y-5 text-sm text-[#A1A1AA]">
-          <div className="flex items-center gap-1 p-1 bg-[#0A0A0A] border border-white/[0.08] rounded-full w-fit">
+          <div className="flex flex-wrap items-center gap-1 p-1 bg-[#0A0A0A] border border-white/[0.08] rounded-full w-fit">
+            <button
+              type="button"
+              onClick={() => {
+                setActiveTab('carrom');
+                setCopied(false);
+              }}
+              className={`px-4 py-1.5 rounded-full text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
+                activeTab === 'carrom'
+                  ? 'bg-white text-[#050505]'
+                  : 'text-zinc-400 hover:text-white'
+              }`}
+            >
+              Carrom Online SQL
+            </button>
             <button
               type="button"
               onClick={() => {
                 setActiveTab('grants');
                 setCopied(false);
               }}
-              className={`px-4 py-1.5 rounded-full text-xs font-semibold transition-colors cursor-pointer ${
+              className={`px-4 py-1.5 rounded-full text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
                 activeTab === 'grants'
                   ? 'bg-white text-[#050505]'
                   : 'text-zinc-400 hover:text-white'
               }`}
             >
-              Permission Fix (Quick)
+              Permission Fix
             </button>
             <button
               type="button"
@@ -77,20 +99,22 @@ export function SupabaseSetupModal({ open, onClose }: SupabaseSetupModalProps) {
                 setActiveTab('full');
                 setCopied(false);
               }}
-              className={`px-4 py-1.5 rounded-full text-xs font-semibold transition-colors cursor-pointer ${
+              className={`px-4 py-1.5 rounded-full text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
                 activeTab === 'full'
                   ? 'bg-white text-[#050505]'
                   : 'text-zinc-400 hover:text-white'
               }`}
             >
-              Full Schema Migration
+              Ludo Full Schema
             </button>
           </div>
 
           <p className="leading-relaxed">
-            {activeTab === 'grants'
-              ? 'If you already ran the initial migration and see "permission denied for table profiles", paste this short script into Supabase SQL Editor and click Run:'
-              : 'For a fresh Supabase project, enable Anonymous Sign-Ins under Authentication → Providers, then paste and run this full migration script in SQL Editor:'}
+            {activeTab === 'carrom'
+              ? 'Run this migration in your existing Supabase SQL Editor to add Carrom online multiplayer tables, RLS policies, Realtime publication, and server-validated RPCs without touching Ludo tables:'
+              : activeTab === 'grants'
+                ? 'If you already ran the initial Ludo migration and see "permission denied for table profiles", paste this short script into Supabase SQL Editor and click Run:'
+                : 'For a fresh Supabase project, enable Anonymous Sign-Ins under Authentication → Providers, then paste and run this full Ludo migration script in SQL Editor:'}
           </p>
 
           <div className="rounded-xl bg-[#070707] border border-white/[0.08] overflow-hidden">

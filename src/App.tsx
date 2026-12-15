@@ -9,6 +9,7 @@ import { ToastContainer } from './components/common/ToastContainer';
 import { SupabaseSetupModal } from './components/common/SupabaseSetupModal';
 import { ErrorBoundary } from './components/common/ErrorBoundary';
 import { Home } from './pages/Home';
+import { LudoHome } from './pages/LudoHome';
 import { CreateRoom } from './pages/CreateRoom';
 import { JoinRoom } from './pages/JoinRoom';
 import { Lobby } from './pages/Lobby';
@@ -16,7 +17,11 @@ import { Game } from './pages/Game';
 import { LocalGame } from './pages/LocalGame';
 import { HowToPlay } from './pages/HowToPlay';
 import { Stats } from './pages/Stats';
+import { CarromHome } from './pages/Carrom/CarromHome';
+import { CarromLobby } from './pages/Carrom/CarromLobby';
+import { CarromGame } from './pages/Carrom/CarromGame';
 import { fetchRoomByCode, findOrCreatePublicRoom } from './services/roomService';
+import { fetchCarromRoomByCode } from './services/carromService';
 import { normalizeRoomCode } from './utils/format';
 import { mapSupabaseError } from './utils/errorMessages';
 
@@ -58,9 +63,19 @@ function AppShell() {
     try {
       const url = new URL(window.location.href);
       if (next.page === 'lobby' || next.page === 'game') {
+        url.searchParams.delete('game');
         url.searchParams.set('room', next.roomCode);
         url.searchParams.set('view', next.page);
+      } else if (next.page === 'carrom-lobby') {
+        url.searchParams.set('game', 'carrom');
+        url.searchParams.set('room', next.roomCode);
+        url.searchParams.set('view', 'lobby');
+      } else if (next.page === 'carrom-game' && next.mode === 'online' && next.roomCode) {
+        url.searchParams.set('game', 'carrom');
+        url.searchParams.set('room', next.roomCode);
+        url.searchParams.set('view', 'game');
       } else {
+        url.searchParams.delete('game');
         url.searchParams.delete('room');
         url.searchParams.delete('view');
       }
@@ -73,10 +88,41 @@ function AppShell() {
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     const paramCode = normalizeRoomCode(params.get('room') ?? '');
+    const gameParam = params.get('game');
     if (paramCode.length !== 6) return;
 
     let cancelled = false;
     async function restoreFromUrl() {
+      if (gameParam === 'carrom') {
+        try {
+          const fetched = await fetchCarromRoomByCode(paramCode);
+          if (cancelled) return;
+          if (!fetched) {
+            setRoute({ page: 'carrom', initialCode: paramCode });
+            return;
+          }
+          const alreadyMember = Boolean(
+            userId && fetched.players.some((p) => p.user_id === userId)
+          );
+          if (alreadyMember) {
+            if (fetched.room.status === 'waiting') {
+              setRoute({ page: 'carrom-lobby', roomCode: fetched.room.code });
+            } else {
+              setRoute({
+                page: 'carrom-game',
+                mode: 'online',
+                roomCode: fetched.room.code,
+              });
+            }
+          } else {
+            setRoute({ page: 'carrom', initialCode: paramCode });
+          }
+        } catch {
+          if (!cancelled) setRoute({ page: 'carrom', initialCode: paramCode });
+        }
+        return;
+      }
+
       try {
         const fetched = await fetchRoomByCode(paramCode);
         if (cancelled) return;
@@ -119,11 +165,14 @@ function AppShell() {
     }
   };
 
-  const isImmersiveGame = route.page === 'game' || route.page === 'local';
+  const isImmersiveGame =
+    route.page === 'game' || route.page === 'local' || route.page === 'carrom-game';
   const routeKey =
-    route.page === 'lobby' || route.page === 'game'
+    route.page === 'lobby' || route.page === 'game' || route.page === 'carrom-lobby'
       ? `${route.page}-${route.roomCode}`
-      : route.page;
+      : route.page === 'carrom-game'
+        ? `carrom-game-${route.mode}-${route.roomCode ?? route.difficulty ?? 'local'}`
+        : route.page;
 
   return (
     <div className="min-h-screen flex flex-col bg-[#050505] text-white">
@@ -143,6 +192,7 @@ function AppShell() {
             transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
           >
             {route.page === 'home' && <Home onNavigate={navigate} onNotify={notify} />}
+            {route.page === 'ludo' && <LudoHome onNavigate={navigate} onNotify={notify} />}
             {route.page === 'create' && <CreateRoom onNavigate={navigate} onNotify={notify} />}
             {route.page === 'join' && (
               <JoinRoom
@@ -160,6 +210,30 @@ function AppShell() {
             {route.page === 'local' && <LocalGame onNavigate={navigate} onNotify={notify} />}
             {route.page === 'rules' && <HowToPlay onNavigate={navigate} />}
             {route.page === 'stats' && <Stats onNavigate={navigate} />}
+            {route.page === 'carrom' && (
+              <CarromHome
+                initialCode={route.initialCode}
+                onNavigate={navigate}
+                onNotify={notify}
+              />
+            )}
+            {route.page === 'carrom-lobby' && (
+              <CarromLobby
+                roomCode={route.roomCode}
+                onNavigate={navigate}
+                onNotify={notify}
+              />
+            )}
+            {route.page === 'carrom-game' && (
+              <CarromGame
+                mode={route.mode}
+                roomCode={route.roomCode}
+                difficulty={route.difficulty}
+                strikerColor={route.strikerColor}
+                onNavigate={navigate}
+                onNotify={notify}
+              />
+            )}
           </motion.div>
         </AnimatePresence>
       </main>

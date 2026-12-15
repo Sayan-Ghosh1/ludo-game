@@ -85,6 +85,15 @@ export function mapSupabaseError(err: unknown): FriendlyError {
   if (lower.includes('min_players_required')) {
     return { message: 'At least 2 players are needed to start the game.' };
   }
+  if (lower.includes('stale_state')) {
+    return { message: 'Table state updated — resyncing latest board positions.' };
+  }
+  if (lower.includes('invalid_shot') || lower.includes('invalid_board_state')) {
+    return { message: 'That shot could not be validated. Re-align your striker and try again.' };
+  }
+  if (lower.includes('not_in_room')) {
+    return { message: 'You are not a seated player in this room.' };
+  }
   if (lower.includes('failed to fetch') || lower.includes('networkerror')) {
     return { message: 'Network interruption detected. Check your internet connection and retry.' };
   }

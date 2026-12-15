@@ -21,8 +21,8 @@ export function SoundProvider({ children }: { children: React.ReactNode }) {
     });
   }, []);
 
-  const playSound = useCallback<typeof soundEngine.play>((effect) => {
-    soundEngine.play(effect);
+  const playSound = useCallback<typeof soundEngine.play>((effect, intensity) => {
+    soundEngine.play(effect, intensity);
   }, []);
 
   return (

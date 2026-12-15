@@ -26,7 +26,7 @@ export interface LudoBoard2DProps {
 }
 
 const CELL = 100;
-const CELL_RADIUS = 36;
+const CELL_RADIUS = 38.5;
 
 function StarEmblem({
   cx,
@@ -41,11 +41,11 @@ function StarEmblem({
 }) {
   const points: string[] = [];
   for (let i = 0; i < 10; i++) {
-    const r = i % 2 === 0 ? 19 : 8.5;
+    const r = i % 2 === 0 ? 20.5 : 9.2;
     const angle = (Math.PI / 5) * i - Math.PI / 2;
     points.push(`${(cx + r * Math.cos(angle)).toFixed(1)},${(cy + r * Math.sin(angle)).toFixed(1)}`);
   }
-  return <polygon points={points.join(' ')} fill={fill} stroke={stroke} strokeWidth={1.2} />;
+  return <polygon points={points.join(' ')} fill={fill} stroke={stroke} strokeWidth={1.3} />;
 }
 
 function DirectionArrow({
@@ -62,9 +62,9 @@ function DirectionArrow({
   return (
     <g transform={`translate(${x}, ${y}) rotate(${rotate})`}>
       <path
-        d="M -14 0 L 12 0 M 3 -9 L 13 0 L 3 9"
+        d="M -15 0 L 13 0 M 3 -10 L 14 0 L 3 10"
         stroke={color}
-        strokeWidth={4.2}
+        strokeWidth={4.8}
         strokeLinecap="round"
         strokeLinejoin="round"
         fill="none"
@@ -214,7 +214,7 @@ export function LudoBoard2D({
         const count = Math.min(group.length, 4);
         const offsets = STACK_OFFSETS[count] ?? STACK_OFFSETS[4];
         const [ox, oy] = offsets[idxInGroup % offsets.length];
-        const scale = group.length === 1 ? 1 : group.length === 2 ? 0.85 : 0.74;
+        const scale = group.length === 1 ? 1.06 : group.length === 2 ? 0.9 : 0.78;
         return {
           ...item,
           finalX: item.x + ox,
@@ -252,10 +252,10 @@ export function LudoBoard2D({
   }, [lastEvent]);
 
   return (
-    <div className="relative w-full h-full rounded-[22px] p-2 sm:p-2.5 bg-gradient-to-br from-[#232528] via-[#131416] to-[#0A0B0C] border border-white/[0.12] shadow-[0_32px_80px_-24px_rgba(0,0,0,0.95)]">
+    <div className="relative w-full h-full rounded-[13px] sm:rounded-[18px] overflow-hidden bg-[#121315]">
       <svg
         viewBox="0 0 1500 1500"
-        className="w-full h-full rounded-[16px] overflow-hidden block"
+        className="w-full h-full block"
         role="img"
         aria-label="Interactive metallic Ludo game board (2D view)"
       >
@@ -416,19 +416,19 @@ export function LudoBoard2D({
                     key={`pad-${color}-${idx}`}
                     cx={(c + 0.25) * CELL}
                     cy={(r + 0.25) * CELL}
-                    r={43}
+                    r={46}
                     fill={`url(#lb2d-cell-${color})`}
                     stroke={meta.cellStroke}
-                    strokeWidth={2.2}
+                    strokeWidth={2.6}
                   />
                 ))}
                 <text
                   x={x + 300}
-                  y={y + 516}
+                  y={y + 518}
                   textAnchor="middle"
-                  fill="#1D2124"
-                  fontSize="24"
-                  fontWeight="600"
+                  fill="#14171A"
+                  fontSize="28"
+                  fontWeight="700"
                   fontFamily="Montserrat, sans-serif"
                 >
                   {(player ? player.nickname : meta.label).slice(0, 14)}
@@ -525,15 +525,15 @@ export function LudoBoard2D({
                   }
                 }}
               >
-                {t.isSelectable && <circle cx={0} cy={0} r={54} fill="transparent" />}
+                {t.isSelectable && <circle cx={0} cy={0} r={62} fill="transparent" />}
                 {t.isSelectable && (
                   <motion.circle
                     cx={0}
                     cy={12}
-                    r={40}
-                    fill="rgba(226, 201, 154, 0.14)"
+                    r={42}
+                    fill="rgba(226, 201, 154, 0.16)"
                     stroke="#E2C99A"
-                    strokeWidth={5.5}
+                    strokeWidth={6}
                     initial={{ scale: 0.9, opacity: 0.95 }}
                     animate={{ scale: [0.92, 1.16, 0.92], opacity: [0.95, 0.42, 0.95] }}
                     transition={{ repeat: Infinity, duration: 1.15, ease: 'easeInOut' }}

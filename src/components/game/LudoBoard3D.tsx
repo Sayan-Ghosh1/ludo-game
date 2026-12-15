@@ -115,30 +115,92 @@ const DICE_YARD_ANCHORS: Record<PlayerColor, { x: number; z: number }> = {
   blue: boardCoordToWorld(3.0, 12.0),
 };
 
+// Exact physical bounds of the 15.84x15.84 aluminium slab plus upright sculpted pawns
+const BOARD_FIT_POINTS: ReadonlyArray<THREE.Vector3> = [
+  new THREE.Vector3(-7.92, 0.24, -7.92),
+  new THREE.Vector3(7.92, 0.24, -7.92),
+  new THREE.Vector3(-7.92, 0.24, 7.92),
+  new THREE.Vector3(7.92, 0.24, 7.92),
+  new THREE.Vector3(-7.92, -0.22, -7.92),
+  new THREE.Vector3(7.92, -0.22, -7.92),
+  new THREE.Vector3(-7.92, -0.22, 7.92),
+  new THREE.Vector3(7.92, -0.22, 7.92),
+  new THREE.Vector3(-6.6, 1.55, -6.6),
+  new THREE.Vector3(6.6, 1.55, -6.6),
+  new THREE.Vector3(-6.6, 1.55, 6.6),
+  new THREE.Vector3(6.6, 1.55, 6.6),
+];
+
+function getResponsiveFov(viewportWidth: number): number {
+  return viewportWidth < 640 ? 38 : 36;
+}
+
+/**
+ * Computes an exact perspective camera placement that frames the full 3D aluminium slab
+ * and sculpted pawns cleanly inside the viewport with zero corner clipping.
+ * On mobile screens (< 640px), fills ~96.5% of the square canvas width with a slightly
+ * higher elevation so cells, home paths, and tokens stay unmistakably legible.
+ */
 function getCameraPresetVectors(
   preset: CameraPreset,
-  aspect: number
-): { pos: THREE.Vector3; target: THREE.Vector3 } {
-  // Automatically pull camera gently back on portrait/narrow mobile screens so entire board fits
-  const aspectFactor = aspect < 1 ? Math.min(1.36, 1 / Math.max(aspect, 0.72)) : 1.0;
+  aspect: number,
+  viewportWidth: number
+): { pos: THREE.Vector3; target: THREE.Vector3; fov: number } {
+  const isMobile = viewportWidth < 640;
+  const isTablet = viewportWidth >= 640 && viewportWidth < 1024;
+  const fov = getResponsiveFov(viewportWidth);
+  const maxFill = isMobile ? 0.968 : isTablet ? 0.948 : 0.93;
+
+  let dir: THREE.Vector3;
+  let target: THREE.Vector3;
 
   if (preset === 'top') {
-    return {
-      pos: new THREE.Vector3(0, 21.8 * aspectFactor, 3.4 * aspectFactor),
-      target: new THREE.Vector3(0, 0, 0.1),
-    };
+    dir = new THREE.Vector3(0, 1.0, isMobile ? 0.06 : 0.09).normalize();
+    target = new THREE.Vector3(0, 0, 0.05);
+  } else if (preset === 'low') {
+    dir = isMobile
+      ? new THREE.Vector3(0.5, 0.74, 0.78).normalize()
+      : new THREE.Vector3(0.54, 0.66, 0.8).normalize();
+    target = new THREE.Vector3(0, 0.06, 0.25);
+  } else {
+    // Default 'tabletop' elevated three-quarter luxury product render perspective.
+    // Mobile uses a slightly steeper polar elevation so far-row cells and pawns never foreshorten.
+    dir = isMobile
+      ? new THREE.Vector3(0, 1.0, 0.36).normalize()
+      : new THREE.Vector3(0, 1.0, 0.52).normalize();
+    target = new THREE.Vector3(0, 0, isMobile ? 0.2 : 0.32);
   }
-  if (preset === 'low') {
-    return {
-      pos: new THREE.Vector3(9.4 * aspectFactor, 10.6 * aspectFactor, 13.6 * aspectFactor),
-      target: new THREE.Vector3(0, 0.12, 0.2),
-    };
+
+  const probeCam = new THREE.PerspectiveCamera(fov, Math.max(aspect, 0.5), 0.5, 120);
+  const projPt = new THREE.Vector3();
+
+  let lo = 11;
+  let hi = 56;
+  for (let i = 0; i < 24; i++) {
+    const mid = (lo + hi) * 0.5;
+    probeCam.position.copy(target).addScaledVector(dir, mid);
+    probeCam.lookAt(target);
+    probeCam.updateMatrixWorld();
+    probeCam.updateProjectionMatrix();
+
+    let maxNdc = 0;
+    for (let j = 0; j < BOARD_FIT_POINTS.length; j++) {
+      projPt.copy(BOARD_FIT_POINTS[j]).project(probeCam);
+      const ax = Math.abs(projPt.x);
+      const ay = Math.abs(projPt.y);
+      if (ax > maxNdc) maxNdc = ax;
+      if (ay > maxNdc) maxNdc = ay;
+    }
+
+    if (maxNdc > maxFill) {
+      lo = mid;
+    } else {
+      hi = mid;
+    }
   }
-  // Default 'tabletop' elevated three-quarter luxury product render perspective
-  return {
-    pos: new THREE.Vector3(0, 16.8 * aspectFactor, 11.4 * aspectFactor),
-    target: new THREE.Vector3(0, 0, 0.35),
-  };
+
+  const pos = target.clone().addScaledVector(dir, hi);
+  return { pos, target, fov };
 }
 
 // Pre-allocated math helpers outside render loop (Zero GC)
@@ -229,7 +291,7 @@ export function LudoBoard3D({
     const height = Math.max(1, mountEl.clientHeight);
     renderer.setSize(width, height, false);
     renderer.setPixelRatio(
-      isSoftwareGl ? 1 : Math.min(window.devicePixelRatio || 1, reducedQuality ? 1.25 : 2)
+      isSoftwareGl ? 1 : Math.min(window.devicePixelRatio || 1, reducedQuality ? 1.5 : 2)
     );
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -245,7 +307,7 @@ export function LudoBoard3D({
     // Scene & Studio Atmosphere
     const scene = new THREE.Scene();
     scene.background = new THREE.Color(0x07080a);
-    scene.fog = new THREE.FogExp2(0x07080a, 0.012);
+    scene.fog = new THREE.FogExp2(0x07080a, 0.0065);
 
     let envHandle: ReturnType<typeof createStudioEnvironment>;
     try {
@@ -262,8 +324,13 @@ export function LudoBoard3D({
 
     // Camera + OrbitControls
     const aspect = width / height;
-    const camera = new THREE.PerspectiveCamera(35, aspect, 0.5, 90);
-    const initialCam = getCameraPresetVectors(livePropsRef.current.cameraPreset, aspect);
+    const viewportW = typeof window !== 'undefined' ? window.innerWidth : width;
+    const initialCam = getCameraPresetVectors(
+      livePropsRef.current.cameraPreset,
+      aspect,
+      viewportW
+    );
+    const camera = new THREE.PerspectiveCamera(initialCam.fov, aspect, 0.5, 120);
     camera.position.copy(initialCam.pos);
 
     const controls = new OrbitControls(camera, renderer.domElement);
@@ -271,15 +338,16 @@ export function LudoBoard3D({
     controls.enableDamping = !isSoftwareGl;
     controls.dampingFactor = 0.075;
     controls.enablePan = false;
-    controls.minPolarAngle = 0.08;
+    controls.minPolarAngle = 0.06;
     controls.maxPolarAngle = Math.PI / 2.35;
-    controls.minDistance = 12.5;
-    controls.maxDistance = 28;
+    controls.minDistance = 12;
+    controls.maxDistance = 44;
     controls.rotateSpeed = 0.72;
     controls.zoomSpeed = 0.85;
     controls.update();
 
     let camTransitionActive = false;
+    let hasUserOrbited = false;
     let lastCameraPreset = livePropsRef.current.cameraPreset;
     let lastResetSignal = livePropsRef.current.resetSignal;
     _camGoalPos.copy(initialCam.pos);
@@ -287,6 +355,7 @@ export function LudoBoard3D({
 
     const onControlStart = () => {
       camTransitionActive = false;
+      hasUserOrbited = true;
     };
     controls.addEventListener('start', onControlStart);
 
@@ -456,7 +525,8 @@ export function LudoBoard3D({
       if (!pointerDownPos) return;
       const dist = Math.hypot(e.clientX - pointerDownPos.x, e.clientY - pointerDownPos.y);
       pointerDownPos = null;
-      if (dist > 9) return; // Ignore camera orbit drags
+      const tapTolerance = e.pointerType === 'touch' ? 14 : 9;
+      if (dist > tapTolerance) return; // Ignore camera orbit drags
 
       const hit = getInteractiveHit(e.clientX, e.clientY);
       if (!hit) return;
@@ -521,15 +591,35 @@ export function LudoBoard3D({
     };
     renderer.domElement.addEventListener('webglcontextlost', onContextLost);
 
-    // Responsive ResizeObserver
+    // Responsive ResizeObserver: updates aspect, FOV, and re-fits camera across breakpoints
     const resizeObserver = new ResizeObserver((entries) => {
       const entry = entries[0];
       if (!entry) return;
       const w = Math.max(1, Math.floor(entry.contentRect.width));
       const h = Math.max(1, Math.floor(entry.contentRect.height));
-      camera.aspect = w / h;
+      const nextAspect = w / h;
+      const currentViewportW = typeof window !== 'undefined' ? window.innerWidth : w;
+
+      camera.aspect = nextAspect;
+      const nextFov = getResponsiveFov(currentViewportW);
+      if (camera.fov !== nextFov) {
+        camera.fov = nextFov;
+      }
       camera.updateProjectionMatrix();
       renderer.setSize(w, h, false);
+
+      if (!hasUserOrbited) {
+        const refit = getCameraPresetVectors(
+          livePropsRef.current.cameraPreset,
+          nextAspect,
+          currentViewportW
+        );
+        camera.position.copy(refit.pos);
+        controls.target.copy(refit.target);
+        _camGoalPos.copy(refit.pos);
+        _camGoalTarget.copy(refit.target);
+        controls.update();
+      }
     });
     resizeObserver.observe(mountEl);
 
@@ -544,7 +634,14 @@ export function LudoBoard3D({
       if (props.cameraPreset !== lastCameraPreset || props.resetSignal !== lastResetSignal) {
         lastCameraPreset = props.cameraPreset;
         lastResetSignal = props.resetSignal;
-        const goal = getCameraPresetVectors(props.cameraPreset, camera.aspect);
+        hasUserOrbited = false;
+        const currentViewportW =
+          typeof window !== 'undefined' ? window.innerWidth : mountEl.clientWidth;
+        const goal = getCameraPresetVectors(props.cameraPreset, camera.aspect, currentViewportW);
+        if (camera.fov !== goal.fov) {
+          camera.fov = goal.fov;
+          camera.updateProjectionMatrix();
+        }
         _camGoalPos.copy(goal.pos);
         _camGoalTarget.copy(goal.target);
         camTransitionActive = true;
@@ -970,7 +1067,7 @@ export function LudoBoard3D({
   return (
     <div
       ref={containerRef}
-      className="w-full h-full rounded-[18px] overflow-hidden bg-[#07080A]"
+      className="w-full h-full rounded-[13px] sm:rounded-[18px] overflow-hidden bg-[#07080A]"
       role="application"
       aria-label="Interactive 3D metallic luxury Ludo tabletop board"
     />

@@ -65,9 +65,13 @@ export function LudoBoard({
   const showing3D = webglSupported && renderMode === '3d';
 
   return (
-    <div className="w-full max-w-[700px] mx-auto select-none space-y-2.5">
+    <div className="w-full max-w-[700px] mx-auto select-none space-y-2 sm:space-y-2.5">
       {/* Main 3D / 2D Stage */}
-      <div className="relative w-full aspect-square sm:aspect-[1.06/1] rounded-[24px] p-1.5 sm:p-2 bg-gradient-to-br from-[#232528] via-[#121315] to-[#090A0B] border border-white/[0.1] shadow-[0_36px_90px_-24px_rgba(0,0,0,0.95)]">
+      <div
+        className={`relative w-full ${
+          showing3D ? 'aspect-square lg:aspect-[1.06/1]' : 'aspect-square'
+        } rounded-[16px] sm:rounded-[24px] p-[3px] sm:p-2 bg-gradient-to-br from-[#232528] via-[#121315] to-[#090A0B] border border-white/[0.1] shadow-[0_24px_64px_-20px_rgba(0,0,0,0.95)] sm:shadow-[0_36px_90px_-24px_rgba(0,0,0,0.95)]`}
+      >
         {showing3D ? (
           <LudoBoard3D
             tokens={tokens}
@@ -102,16 +106,16 @@ export function LudoBoard({
       </div>
 
       {/* Compact Unobtrusive Tabletop Viewport Bar (Zero Canvas Occlusion) */}
-      <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-2xl bg-[#111111] border border-white/[0.08] text-xs">
+      <div className="flex flex-wrap items-center justify-between gap-1.5 sm:gap-2 px-2 sm:px-3 py-1.5 sm:py-2 rounded-xl sm:rounded-2xl bg-[#111111] border border-white/[0.08] text-[11px] sm:text-xs">
         {showing3D ? (
-          <div className="flex items-center gap-1" role="group" aria-label="Camera angle presets">
+          <div className="flex items-center gap-0.5 sm:gap-1" role="group" aria-label="Camera angle presets">
             <Eye className="w-3.5 h-3.5 text-[#71717A] mr-1 hidden sm:block" aria-hidden="true" />
             {CAMERA_OPTIONS.map((opt) => (
               <button
                 key={opt.id}
                 type="button"
                 onClick={() => setCameraPreset(opt.id)}
-                className={`px-2.5 py-1 rounded-lg font-medium transition-colors whitespace-nowrap cursor-pointer ${
+                className={`px-2 sm:px-2.5 py-1 rounded-lg font-medium transition-colors whitespace-nowrap cursor-pointer ${
                   cameraPreset === opt.id
                     ? 'bg-white text-[#050505]'
                     : 'text-[#A1A1AA] hover:text-white hover:bg-white/[0.06]'
@@ -125,27 +129,28 @@ export function LudoBoard({
               onClick={() => setResetSignal((n) => n + 1)}
               aria-label="Reset camera view"
               title="Reset camera view"
-              className="p-1.5 rounded-lg text-[#A1A1AA] hover:text-white hover:bg-white/[0.06] transition-colors cursor-pointer"
+              className="p-1 sm:p-1.5 rounded-lg text-[#A1A1AA] hover:text-white hover:bg-white/[0.06] transition-colors cursor-pointer"
             >
               <RotateCcw className="w-3.5 h-3.5" />
             </button>
           </div>
         ) : (
-          <span className="text-[#71717A]">
-            {webglSupported ? 'Classic 2D metallic view' : '2D metallic fallback (WebGL unavailable)'}
+          <span className="text-[#71717A] pl-1">
+            {webglSupported ? 'Classic 2D Metallic' : '2D Fallback (No WebGL)'}
           </span>
         )}
 
-        <div className="flex items-center gap-1.5 ml-auto">
+        <div className="flex items-center gap-1 sm:gap-1.5 ml-auto">
           {showing3D && (
             <button
               type="button"
               onClick={() => setReducedQuality((q) => !q)}
               title="Switch between High fidelity and Performance rendering mode"
-              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#181818] hover:bg-[#222222] border border-white/[0.08] text-[#A1A1AA] hover:text-white font-medium transition-colors whitespace-nowrap cursor-pointer"
+              className="inline-flex items-center gap-1 sm:gap-1.5 px-2 sm:px-2.5 py-1 rounded-lg bg-[#181818] hover:bg-[#222222] border border-white/[0.08] text-[#A1A1AA] hover:text-white font-medium transition-colors whitespace-nowrap cursor-pointer"
             >
-              <SlidersHorizontal className="w-3.5 h-3.5 text-[#E2C99A]" />
-              {reducedQuality ? 'Lite 3D' : 'High 3D'}
+              <SlidersHorizontal className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-[#E2C99A]" />
+              {reducedQuality ? 'Lite' : 'High'}
+              <span className="hidden sm:inline">3D</span>
             </button>
           )}
 
@@ -153,16 +158,16 @@ export function LudoBoard({
             <button
               type="button"
               onClick={() => setRenderMode((m) => (m === '3d' ? '2d' : '3d'))}
-              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#181818] hover:bg-[#222222] border border-white/[0.08] text-zinc-200 hover:text-white font-medium transition-colors whitespace-nowrap cursor-pointer"
+              className="inline-flex items-center gap-1 sm:gap-1.5 px-2 sm:px-2.5 py-1 rounded-lg bg-[#181818] hover:bg-[#222222] border border-white/[0.08] text-zinc-200 hover:text-white font-medium transition-colors whitespace-nowrap cursor-pointer"
             >
               {showing3D ? (
                 <>
-                  <Layers className="w-3.5 h-3.5 text-[#A1A1AA]" />
+                  <Layers className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-[#A1A1AA]" />
                   2D View
                 </>
               ) : (
                 <>
-                  <Box className="w-3.5 h-3.5 text-[#E2C99A]" />
+                  <Box className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-[#E2C99A]" />
                   3D View
                 </>
               )}

@@ -12,11 +12,11 @@ interface NavbarProps {
 export function Navbar({ currentPage, onNavigate, onQuickPlay }: NavbarProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
 
-  const navItems: Array<{ label: string; route: AppRoute; key: AppRoute['page'] }> = [
-    { label: 'Create Room', route: { page: 'create' }, key: 'create' },
-    { label: 'Join Room', route: { page: 'join' }, key: 'join' },
-    { label: 'Pass & Play', route: { page: 'local' }, key: 'local' },
-    { label: 'Stats', route: { page: 'stats' }, key: 'stats' },
+  const navItems: Array<{ label: string; route: AppRoute; key: string; matchPages: AppRoute['page'][] }> = [
+    { label: 'Ludo', route: { page: 'ludo' }, key: 'ludo', matchPages: ['ludo', 'create', 'lobby', 'game', 'local'] },
+    { label: 'Carrom', route: { page: 'carrom' }, key: 'carrom', matchPages: ['carrom', 'carrom-lobby', 'carrom-game'] },
+    { label: 'Join Room', route: { page: 'join' }, key: 'join', matchPages: ['join'] },
+    { label: 'Stats', route: { page: 'stats' }, key: 'stats', matchPages: ['stats'] },
   ];
 
   const handleLink = (route: AppRoute) => {
@@ -26,7 +26,7 @@ export function Navbar({ currentPage, onNavigate, onQuickPlay }: NavbarProps) {
 
   return (
     <header className="sticky top-0 z-40 bg-[#050505]/80 backdrop-blur-xl border-b border-white/[0.07]">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-8">
+      <div className="max-w-7xl mx-auto px-3 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-4 sm:gap-8">
         {/* Zone 1: Brand Logo */}
         <button
           type="button"
@@ -40,7 +40,7 @@ export function Navbar({ currentPage, onNavigate, onQuickPlay }: NavbarProps) {
         {/* Zone 2: Clean single-line navigation links */}
         <nav className="hidden md:flex items-center gap-8 font-ui text-[13px] font-medium tracking-[0.02em]">
           {navItems.map((item) => {
-            const active = currentPage === item.key;
+            const active = item.matchPages.includes(currentPage);
             return (
               <button
                 key={item.key}
@@ -100,7 +100,7 @@ export function Navbar({ currentPage, onNavigate, onQuickPlay }: NavbarProps) {
               type="button"
               onClick={() => handleLink(item.route)}
               className={`w-full text-left px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors ${
-                currentPage === item.key
+                item.matchPages.includes(currentPage)
                   ? 'bg-white/[0.08] text-white'
                   : 'text-zinc-400 hover:text-white'
               }`}

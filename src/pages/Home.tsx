@@ -1,21 +1,12 @@
 import React, { useState } from 'react';
 import { motion } from 'motion/react';
-import {
-  ArrowRight,
-  ArrowUpRight,
-  Dice5,
-  Globe,
-  KeyRound,
-  PlusCircle,
-  Users,
-} from 'lucide-react';
+import { ArrowRight, Bot, Crown, Disc3, Users } from 'lucide-react';
 import { AppRoute } from '../types/ludo';
 import { useAuth } from '../contexts/AuthContext';
 import { useSound } from '../contexts/SoundContext';
-import { ShowcaseBoard } from '../components/game/ShowcaseBoard';
 import { ErrorBanner } from '../components/common/ErrorBanner';
-import { findOrCreatePublicRoom } from '../services/roomService';
-import { FriendlyError, mapSupabaseError } from '../utils/errorMessages';
+import ludoArtwork from '../assets/images/card_ludo_luxury_1797347040967.jpg';
+import carromArtwork from '../assets/images/card_carrom_luxury_1797347040504.jpg';
 
 interface HomeProps {
   onNavigate: (route: AppRoute) => void;
@@ -29,16 +20,15 @@ export function Home({ onNavigate, onNotify }: HomeProps) {
     nickname,
     setNicknameLocal,
     saveNickname,
-    ensureAuthenticated,
     retryAuth,
     authError,
     clearAuthError,
     setShowSetupModal,
   } = useAuth();
   const { playSound } = useSound();
-  const [matching, setMatching] = useState(false);
   const [savingNick, setSavingNick] = useState(false);
-  const [localError, setLocalError] = useState<FriendlyError | null>(null);
+  const [ludoImgFailed, setLudoImgFailed] = useState(false);
+  const [carromImgFailed, setCarromImgFailed] = useState(false);
 
   const handleSaveNicknameInline = async () => {
     if (!nickname.trim() || savingNick) return;
@@ -54,135 +44,49 @@ export function Home({ onNavigate, onNotify }: HomeProps) {
     }
   };
 
-  const handlePlayOnline = async () => {
-    if (matching) return;
-    playSound('click');
-    setLocalError(null);
-    setMatching(true);
-    try {
-      await ensureAuthenticated(nickname);
-      const room = await findOrCreatePublicRoom(nickname.trim() || 'Player', 4);
-      onNotify('Matched into public lobby', `Room code ${room.code}`, 'success');
-      onNavigate({ page: 'lobby', roomCode: room.code });
-    } catch (err) {
-      const mapped = mapSupabaseError(err);
-      setLocalError(mapped);
-      if (mapped.needsSetup) setShowSetupModal(true);
-    } finally {
-      setMatching(false);
-    }
-  };
-
-  const gameModes = [
-    {
-      title: 'Play Online',
-      description: 'Jump straight into a synchronized real-time table with players worldwide.',
-      icon: Globe,
-      actionLabel: matching ? 'Matching...' : 'Quick Match',
-      onClick: handlePlayOnline,
-      disabled: matching,
-    },
-    {
-      title: 'Play with Friends',
-      description: 'Create a private room with a 6-character code and direct invitation link.',
-      icon: Users,
-      actionLabel: 'Create Room',
-      onClick: () => {
-        playSound('click');
-        onNavigate({ page: 'create' });
-      },
-      disabled: false,
-    },
-    {
-      title: 'Public Matchmaking',
-      description: 'Enter a friend’s room code or browse open public tables ready to start.',
-      icon: KeyRound,
-      actionLabel: 'Browse & Join',
-      onClick: () => {
-        playSound('click');
-        onNavigate({ page: 'join' });
-      },
-      disabled: false,
-    },
-    {
-      title: 'Local Multiplayer',
-      description: 'Gather 2 to 4 players around one screen for classic Pass & Play Ludo.',
-      icon: Dice5,
-      actionLabel: 'Pass & Play',
-      onClick: () => {
-        playSound('click');
-        onNavigate({ page: 'local' });
-      },
-      disabled: false,
-    },
-  ];
-
   return (
     <div className="ambient-stage">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 pt-12 sm:pt-16 pb-16 space-y-20">
-        {(localError || authError) && (
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 pt-10 sm:pt-14 pb-16 space-y-14">
+        {authError && (
           <ErrorBanner
-            error={localError || authError}
-            onDismiss={() => {
-              setLocalError(null);
-              clearAuthError();
-            }}
+            error={authError}
+            onDismiss={clearAuthError}
             onOpenSetup={() => setShowSetupModal(true)}
           />
         )}
 
-        {/* Hero Section */}
-        <section className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-14 items-center">
+        {/* Platform Editorial Hero Header */}
+        <section className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-end">
           <motion.div
-            initial={{ opacity: 0, y: 14 }}
+            initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
-            className="lg:col-span-6 space-y-8"
+            transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
+            className="lg:col-span-7 space-y-4"
           >
-            <div className="space-y-5">
-              <p className="font-ui text-[11px] sm:text-xs font-medium uppercase tracking-[0.18em] text-[#E2C99A]">
-                Real-Time Multiplayer · Up to 4 Players · Instant Guest Access
-              </p>
-              <h1 className="font-display text-4xl sm:text-5xl lg:text-[3.65rem] font-medium tracking-[-0.015em] text-white leading-[1.08] [text-wrap:balance]">
-                Classic Ludo,{' '}
-                <span className="font-accent font-normal text-[#E2C99A] text-[1.24em] leading-[0.8] tracking-normal inline-block pr-1">
-                  crafted
-                </span>{' '}
-                for effortless live play.
-              </h1>
-              <p className="font-body text-base sm:text-[17px] text-[#A1A1AA] leading-[1.68] max-w-xl">
-                Synchronized real-time matches with friends or global players. No sign-up walls,
-                server-verified dice rolls, and precision board physics across every screen.
-              </p>
-            </div>
+            <p className="font-ui text-xs font-medium tracking-[0.16em] text-[#E2C99A]">
+              LudoCrown Tabletop Platform · Real-Time Multiplayer · Instant Guest Play
+            </p>
+            <h1 className="font-display text-4xl sm:text-5xl lg:text-[3.5rem] font-medium tracking-[-0.015em] text-white leading-[1.08] [text-wrap:balance]">
+              Timeless board games,{' '}
+              <span className="font-accent font-normal text-[#E2C99A] text-[1.24em] leading-[0.8] tracking-normal inline-block pr-1">
+                crafted
+              </span>{' '}
+              for live play.
+            </h1>
+            <p className="font-body text-base sm:text-[17px] text-[#A1A1AA] leading-[1.65] max-w-2xl">
+              Choose your table below. Challenge friends in private online rooms, sharpen your aim
+              against our physics-driven Carrom AI, or play locally on one device.
+            </p>
+          </motion.div>
 
-            {/* Primary & Secondary CTAs */}
-            <div className="flex flex-wrap items-center gap-3">
-              <button
-                type="button"
-                onClick={handlePlayOnline}
-                disabled={matching}
-                className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full bg-white hover:bg-zinc-200 text-[#050505] font-ui font-semibold text-xs sm:text-[13px] tracking-[0.02em] transition-all disabled:opacity-60 whitespace-nowrap cursor-pointer"
-              >
-                {matching ? 'Finding Match...' : 'Play Now'}
-                <ArrowRight className="w-4 h-4" />
-              </button>
-
-              <button
-                type="button"
-                onClick={() => {
-                  playSound('click');
-                  onNavigate({ page: 'create' });
-                }}
-                className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full bg-[#141414] hover:bg-[#1C1C1C] border border-white/[0.12] hover:border-white/[0.22] text-white font-ui font-medium text-xs sm:text-[13px] tracking-[0.015em] transition-all whitespace-nowrap cursor-pointer"
-              >
-                <PlusCircle className="w-4 h-4 text-[#E2C99A]" />
-                Create Private Room
-              </button>
-            </div>
-
-            {/* Minimalist Guest Identity Bar */}
-            <div className="rounded-2xl bg-[#111111] border border-white/[0.08] p-4 sm:p-5 max-w-lg space-y-2.5">
+          {/* Compact Guest Identity Bar */}
+          <motion.div
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.4, delay: 0.06, ease: [0.16, 1, 0.3, 1] }}
+            className="lg:col-span-5"
+          >
+            <div className="rounded-2xl bg-[#111111] border border-white/[0.08] p-4 sm:p-5 space-y-2.5">
               <div className="flex items-center justify-between gap-2">
                 <label htmlFor="hero-nickname" className="font-ui text-xs font-medium tracking-[0.02em] text-[#A1A1AA]">
                   Player Nickname
@@ -233,68 +137,194 @@ export function Home({ onNavigate, onNotify }: HomeProps) {
               </div>
             </div>
           </motion.div>
-
-          {/* Right Animated Ludo Showcase */}
-          <motion.div
-            initial={{ opacity: 0, scale: 0.97 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.5, delay: 0.08, ease: [0.16, 1, 0.3, 1] }}
-            className="lg:col-span-6 flex justify-center"
-          >
-            <ShowcaseBoard />
-          </motion.div>
         </section>
 
-        {/* Game Mode Selection */}
-        <section className="space-y-6">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+        {/* Two Main Game Selection Cards: Ludo & Carrom */}
+        <section aria-label="Select a game" className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-stretch">
+          {/* Card 1: LUDO */}
+          <motion.article
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.42, ease: [0.16, 1, 0.3, 1] }}
+            whileHover={{ y: -4 }}
+            className="group surface-card-interactive rounded-3xl overflow-hidden flex flex-col justify-between"
+          >
             <div>
-              <h2 className="font-heading text-2xl sm:text-[1.85rem] font-medium tracking-[-0.01em] text-white">
-                Choose your table
-              </h2>
-              <p className="font-body text-sm sm:text-[15px] text-[#A1A1AA] mt-1">
-                Play online with real-time sync or locally on a single device.
-              </p>
+              {/* Game Artwork */}
+              <div className="relative aspect-[4/3] w-full overflow-hidden bg-gradient-to-br from-[#18181B] via-[#111114] to-[#08080A]">
+                {!ludoImgFailed ? (
+                  <img
+                    src={ludoArtwork}
+                    alt="Luxury metallic 3D Ludo board with chrome and obsidian pawns"
+                    referrerPolicy="no-referrer"
+                    onError={() => setLudoImgFailed(true)}
+                    className="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.035]"
+                  />
+                ) : (
+                  <div className="w-full h-full flex flex-col items-center justify-center gap-3 text-[#E2C99A]">
+                    <Crown className="w-12 h-12" />
+                    <span className="font-display text-2xl text-white">Ludo</span>
+                  </div>
+                )}
+                <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#111111] via-[#111111]/20 to-transparent" />
+              </div>
+
+              {/* Card Body */}
+              <div className="px-6 sm:px-7 pt-5 pb-6 space-y-3">
+                <div className="flex items-center gap-2 font-ui text-xs text-[#A1A1AA]">
+                  <span>2–4 Players</span>
+                  <span aria-hidden="true">·</span>
+                  <span>Online &amp; Local</span>
+                  <span aria-hidden="true">·</span>
+                  <span>3D Metallic Board</span>
+                </div>
+
+                <h2 className="font-display text-3xl sm:text-[2rem] font-medium tracking-[-0.01em] text-white">
+                  Ludo
+                </h2>
+
+                <p className="font-body text-sm sm:text-[15px] text-[#A1A1AA] leading-relaxed">
+                  Play the classic Ludo board game with server-verified dice rolls, real-time
+                  private rooms, public matchmaking, and local Pass &amp; Play.
+                </p>
+              </div>
             </div>
-          </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            {gameModes.map((mode, idx) => {
-              const Icon = mode.icon;
-              return (
-                <motion.button
-                  key={mode.title}
+            {/* Card Actions */}
+            <div className="px-6 sm:px-7 pb-7 pt-3 flex flex-wrap items-center justify-between gap-3 border-t border-white/[0.06]">
+              <button
+                type="button"
+                onClick={() => {
+                  playSound('click');
+                  onNavigate({ page: 'ludo' });
+                }}
+                className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-white hover:bg-zinc-200 text-[#050505] font-ui font-semibold text-xs sm:text-[13px] tracking-[0.02em] transition-colors cursor-pointer whitespace-nowrap"
+              >
+                Play Now
+                <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5" />
+              </button>
+
+              <div className="flex items-center gap-4 font-ui text-xs font-medium text-[#A1A1AA]">
+                <button
                   type="button"
-                  disabled={mode.disabled}
-                  onClick={mode.onClick}
-                  initial={{ opacity: 0, y: 12 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.35, delay: 0.05 * idx, ease: [0.16, 1, 0.3, 1] }}
-                  whileHover={{ y: -3 }}
-                  className="group surface-card-interactive rounded-2xl p-6 text-left flex flex-col justify-between gap-6 cursor-pointer disabled:opacity-60"
+                  onClick={() => {
+                    playSound('click');
+                    onNavigate({ page: 'create' });
+                  }}
+                  className="hover:text-white transition-colors cursor-pointer whitespace-nowrap"
                 >
-                  <div className="space-y-4">
-                    <div className="w-10 h-10 rounded-xl bg-[#181818] border border-white/[0.08] group-hover:border-white/[0.16] flex items-center justify-center text-[#E2C99A] transition-colors">
-                      <Icon className="w-4.5 h-4.5" />
-                    </div>
-                    <div className="space-y-1.5">
-                      <h3 className="font-heading text-[17px] font-medium tracking-[-0.005em] text-white">
-                        {mode.title}
-                      </h3>
-                      <p className="font-body text-sm text-[#A1A1AA] leading-relaxed">
-                        {mode.description}
-                      </p>
-                    </div>
-                  </div>
+                  Private Room
+                </button>
+                <span aria-hidden="true" className="text-white/15">·</span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    playSound('click');
+                    onNavigate({ page: 'local' });
+                  }}
+                  className="hover:text-white transition-colors cursor-pointer whitespace-nowrap"
+                >
+                  Pass &amp; Play
+                </button>
+              </div>
+            </div>
+          </motion.article>
 
-                  <div className="flex items-center justify-between pt-3 border-t border-white/[0.06] font-ui text-xs font-medium tracking-[0.02em] text-zinc-300 group-hover:text-white transition-colors">
-                    <span>{mode.actionLabel}</span>
-                    <ArrowUpRight className="w-3.5 h-3.5 text-zinc-500 group-hover:text-white transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+          {/* Card 2: CARROM */}
+          <motion.article
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.42, delay: 0.08, ease: [0.16, 1, 0.3, 1] }}
+            whileHover={{ y: -4 }}
+            className="group surface-card-interactive rounded-3xl overflow-hidden flex flex-col justify-between"
+          >
+            <div>
+              {/* Game Artwork */}
+              <div className="relative aspect-[4/3] w-full overflow-hidden bg-gradient-to-br from-[#201610] via-[#130E0B] to-[#08080A]">
+                {!carromImgFailed ? (
+                  <img
+                    src={carromArtwork}
+                    alt="Luxury wooden tournament Carrom board with ivory white, black, and red Queen coins"
+                    referrerPolicy="no-referrer"
+                    onError={() => setCarromImgFailed(true)}
+                    className="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.035]"
+                  />
+                ) : (
+                  <div className="w-full h-full flex flex-col items-center justify-center gap-3 text-[#E2C99A]">
+                    <Disc3 className="w-12 h-12" />
+                    <span className="font-display text-2xl text-white">Carrom</span>
                   </div>
-                </motion.button>
-              );
-            })}
-          </div>
+                )}
+                <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#111111] via-[#111111]/20 to-transparent" />
+              </div>
+
+              {/* Card Body */}
+              <div className="px-6 sm:px-7 pt-5 pb-6 space-y-3">
+                <div className="flex items-center gap-2 font-ui text-xs text-[#A1A1AA]">
+                  <span>2 Players</span>
+                  <span aria-hidden="true">·</span>
+                  <span>Online · Computer AI · Local</span>
+                  <span aria-hidden="true">·</span>
+                  <span>Realistic Physics</span>
+                </div>
+
+                <h2 className="font-display text-3xl sm:text-[2rem] font-medium tracking-[-0.01em] text-white">
+                  Carrom
+                </h2>
+
+                <p className="font-body text-sm sm:text-[15px] text-[#A1A1AA] leading-relaxed">
+                  Play online Carrom with friends or against the computer. Precision wooden board
+                  physics, authentic Red Queen cover rules, and Easy, Medium, and Hard AI.
+                </p>
+              </div>
+            </div>
+
+            {/* Card Actions */}
+            <div className="px-6 sm:px-7 pb-7 pt-3 flex flex-wrap items-center justify-between gap-3 border-t border-white/[0.06]">
+              <button
+                type="button"
+                onClick={() => {
+                  playSound('click');
+                  onNavigate({ page: 'carrom' });
+                }}
+                className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-white hover:bg-zinc-200 text-[#050505] font-ui font-semibold text-xs sm:text-[13px] tracking-[0.02em] transition-colors cursor-pointer whitespace-nowrap"
+              >
+                Play Now
+                <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5" />
+              </button>
+
+              <div className="flex items-center gap-4 font-ui text-xs font-medium text-[#A1A1AA]">
+                <button
+                  type="button"
+                  onClick={() => {
+                    playSound('click');
+                    onNavigate({
+                      page: 'carrom-game',
+                      mode: 'ai',
+                      difficulty: 'medium',
+                      strikerColor: 'ivory',
+                    });
+                  }}
+                  className="inline-flex items-center gap-1.5 hover:text-white transition-colors cursor-pointer whitespace-nowrap"
+                >
+                  <Bot className="w-3.5 h-3.5 text-[#E2C99A]" />
+                  vs Computer
+                </button>
+                <span aria-hidden="true" className="text-white/15">·</span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    playSound('click');
+                    onNavigate({ page: 'carrom-game', mode: 'local', strikerColor: 'ivory' });
+                  }}
+                  className="inline-flex items-center gap-1.5 hover:text-white transition-colors cursor-pointer whitespace-nowrap"
+                >
+                  <Users className="w-3.5 h-3.5 text-[#E2C99A]" />
+                  Local 2P
+                </button>
+              </div>
+            </div>
+          </motion.article>
         </section>
       </div>
     </div>

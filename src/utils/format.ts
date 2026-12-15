@@ -30,3 +30,8 @@ export function buildInviteUrl(roomCode: string): string {
   const base = `${window.location.origin}${window.location.pathname}`;
   return `${base}?room=${encodeURIComponent(roomCode)}`;
 }
+
+export function buildCarromInviteUrl(roomCode: string): string {
+  const base = `${window.location.origin}${window.location.pathname}`;
+  return `${base}?game=carrom&room=${encodeURIComponent(roomCode)}`;
+}

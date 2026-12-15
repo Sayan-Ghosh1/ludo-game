@@ -149,10 +149,10 @@ export function Game({ roomCode, onNavigate, onNotify }: GameProps) {
   const turnColorMeta = COLOR_META[gameState.current_turn_color];
 
   return (
-    <div className="max-w-7xl mx-auto px-3 sm:px-6 py-4 sm:py-6 space-y-4">
+    <div className="max-w-7xl mx-auto px-1.5 sm:px-6 pt-2 pb-5 sm:py-6 space-y-2.5 sm:space-y-4">
       {/* Minimalist Arena Top Strip */}
-      <div className="surface-card rounded-2xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-3 text-xs sm:text-sm">
+      <div className="surface-card rounded-xl sm:rounded-2xl px-2.5 sm:px-4 py-1.5 sm:py-2.5 flex flex-wrap items-center justify-between gap-2 sm:gap-3">
+        <div className="flex items-center gap-2 sm:gap-3 text-xs sm:text-sm">
           <span className="font-mono font-semibold text-[#E2C99A] tracking-wider">
             Room {room.code}
           </span>
@@ -162,14 +162,14 @@ export function Game({ roomCode, onNavigate, onNotify }: GameProps) {
           <ConnectionBadge state={connectionState} onRetry={reconcile} />
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1.5 sm:gap-2">
           <button
             type="button"
             onClick={toggleMute}
             aria-label={muted ? 'Unmute game sounds' : 'Mute game sounds'}
-            className="p-2 rounded-full bg-[#181818] hover:bg-[#242424] border border-white/[0.08] text-zinc-300 hover:text-white transition-colors cursor-pointer"
+            className="p-1.5 sm:p-2 rounded-full bg-[#181818] hover:bg-[#242424] border border-white/[0.08] text-zinc-300 hover:text-white transition-colors cursor-pointer"
           >
-            {muted ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4" />}
+            {muted ? <VolumeX className="w-3.5 h-3.5 sm:w-4 sm:h-4" /> : <Volume2 className="w-3.5 h-3.5 sm:w-4 sm:h-4" />}
           </button>
 
           {confirmExit ? (
@@ -177,14 +177,14 @@ export function Game({ roomCode, onNavigate, onNotify }: GameProps) {
               <button
                 type="button"
                 onClick={onExitConfirmed}
-                className="px-3.5 py-1.5 rounded-full bg-rose-600/90 hover:bg-rose-500 text-white text-xs font-semibold whitespace-nowrap cursor-pointer"
+                className="px-3 sm:px-3.5 py-1 sm:py-1.5 rounded-full bg-rose-600/90 hover:bg-rose-500 text-white text-xs font-semibold whitespace-nowrap cursor-pointer"
               >
                 Confirm Exit
               </button>
               <button
                 type="button"
                 onClick={() => setConfirmExit(false)}
-                className="px-3 py-1.5 rounded-full bg-[#181818] border border-white/[0.08] text-zinc-300 text-xs font-medium cursor-pointer"
+                className="px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-full bg-[#181818] border border-white/[0.08] text-zinc-300 text-xs font-medium cursor-pointer"
               >
                 Cancel
               </button>
@@ -193,7 +193,7 @@ export function Game({ roomCode, onNavigate, onNotify }: GameProps) {
             <button
               type="button"
               onClick={() => setConfirmExit(true)}
-              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#181818] hover:bg-[#242424] border border-white/[0.08] text-zinc-300 hover:text-white text-xs font-medium transition-colors whitespace-nowrap cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-1 sm:py-1.5 rounded-full bg-[#181818] hover:bg-[#242424] border border-white/[0.08] text-zinc-300 hover:text-white text-xs font-medium transition-colors whitespace-nowrap cursor-pointer"
             >
               <LogOut className="w-3.5 h-3.5" />
               Leave
@@ -209,7 +209,7 @@ export function Game({ roomCode, onNavigate, onNotify }: GameProps) {
       />
 
       {/* Main Arena Layout */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-2.5 sm:gap-5 items-start">
         <div className="lg:col-span-7 xl:col-span-8">
           <LudoBoard
             tokens={gameState.tokens}
@@ -227,27 +227,27 @@ export function Game({ roomCode, onNavigate, onNotify }: GameProps) {
           />
         </div>
 
-        <div className="lg:col-span-5 xl:col-span-4 space-y-4">
+        <div className="lg:col-span-5 xl:col-span-4 space-y-2.5 sm:space-y-4">
           {/* Turn & Dice Panel */}
-          <div className="surface-card rounded-2xl p-4 sm:p-5 space-y-4">
-            <div className="flex items-center justify-between gap-4">
+          <div className="surface-card rounded-xl sm:rounded-2xl p-3 sm:p-5 space-y-2.5 sm:space-y-4">
+            <div className="flex items-center justify-between gap-3 sm:gap-4">
               <div className="min-w-0">
-                <p className="font-ui text-[11px] font-medium uppercase tracking-[0.12em] text-[#71717A]">
+                <p className="font-ui text-[10px] sm:text-[11px] font-medium uppercase tracking-[0.12em] text-[#71717A]">
                   {isMyTurn ? 'Your Turn' : 'Current Turn'}
                 </p>
-                <div className="flex items-center gap-2 mt-1">
+                <div className="flex items-center gap-2 mt-0.5 sm:mt-1">
                   <span
                     className="w-3 h-3 rounded-full shrink-0 border border-white/30"
                     style={{ background: turnColorMeta.swatchGradient }}
                   />
-                  <h2 className="font-ui text-lg font-semibold tracking-[-0.01em] text-white truncate">
+                  <h2 className="font-ui text-base sm:text-lg font-semibold tracking-[-0.01em] text-white truncate">
                     {currentTurnPlayer?.nickname ?? turnColorMeta.label}
                   </h2>
                   <span className={`font-ui text-xs font-medium ${turnColorMeta.textClass}`}>
                     {turnColorMeta.label}
                   </span>
                 </div>
-                <p className="font-body text-[13px] text-[#A1A1AA] mt-1.5 leading-relaxed">
+                <p className="font-body text-xs sm:text-[13px] text-[#A1A1AA] mt-1 sm:mt-1.5 leading-relaxed">
                   {gameState.turn_phase === 'roll'
                     ? isMyTurn
                       ? 'Tap the dice or click Roll Dice.'
@@ -273,7 +273,7 @@ export function Game({ roomCode, onNavigate, onNotify }: GameProps) {
               type="button"
               disabled={!canRoll}
               onClick={handleRollDice}
-              className="w-full py-3 px-5 rounded-full bg-white hover:bg-zinc-200 text-[#050505] font-semibold text-sm transition-colors disabled:bg-[#1A1A1A] disabled:text-zinc-500 disabled:border disabled:border-white/[0.06] disabled:cursor-not-allowed cursor-pointer"
+              className="w-full py-2.5 sm:py-3 px-5 rounded-full bg-white hover:bg-zinc-200 text-[#050505] font-semibold text-sm transition-colors disabled:bg-[#1A1A1A] disabled:text-zinc-500 disabled:border disabled:border-white/[0.06] disabled:cursor-not-allowed cursor-pointer"
             >
               {diceRolling
                 ? 'Rolling Dice...'
@@ -285,14 +285,14 @@ export function Game({ roomCode, onNavigate, onNotify }: GameProps) {
             </button>
 
             {canSelectToken && validTokenIndices.length > 0 && (
-              <div className="pt-3 border-t border-white/[0.07] flex flex-wrap items-center gap-2">
+              <div className="pt-2.5 sm:pt-3 border-t border-white/[0.07] flex flex-wrap items-center gap-2">
                 <span className="text-xs text-[#71717A] mr-1">Move token:</span>
                 {validTokenIndices.map((idx) => (
                   <button
                     key={idx}
                     type="button"
                     onClick={() => handleMoveToken(idx)}
-                    className="px-3 py-1.5 rounded-full bg-[#181818] hover:bg-white hover:text-[#050505] border border-white/[0.15] text-[#E2C99A] font-mono text-xs font-semibold transition-colors cursor-pointer"
+                    className="min-h-[36px] px-3.5 py-1.5 rounded-full bg-[#181818] hover:bg-white hover:text-[#050505] border border-white/[0.15] text-[#E2C99A] font-mono text-xs font-semibold transition-colors cursor-pointer"
                   >
                     #{idx + 1}
                   </button>

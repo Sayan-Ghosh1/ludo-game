@@ -24,7 +24,7 @@ export function Footer({ onNavigate }: FooterProps) {
             <BrandLogo size="sm" />
           </button>
           <p className="font-body text-xs text-[#71717A] max-w-xs">
-            Real-time online multiplayer Ludo across every device.
+            Real-time online multiplayer Ludo &amp; Carrom across every device.
           </p>
         </div>
 
@@ -44,17 +44,17 @@ export function Footer({ onNavigate }: FooterProps) {
         <div className="flex flex-wrap items-center gap-x-6 gap-y-2 font-ui text-xs font-medium tracking-[0.015em] text-[#A1A1AA]">
           <button
             type="button"
-            onClick={() => onNavigate({ page: 'create' })}
+            onClick={() => onNavigate({ page: 'ludo' })}
             className="hover:text-white transition-colors cursor-pointer"
           >
-            Create Room
+            Ludo
           </button>
           <button
             type="button"
-            onClick={() => onNavigate({ page: 'local' })}
+            onClick={() => onNavigate({ page: 'carrom' })}
             className="hover:text-white transition-colors cursor-pointer"
           >
-            Pass &amp; Play
+            Carrom
           </button>
           <button
             type="button"

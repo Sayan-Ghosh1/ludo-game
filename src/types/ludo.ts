@@ -1,3 +1,5 @@
+import type { CarromDifficulty, CarromGameMode, StrikerColor } from './carrom';
+
 export type PlayerColor = 'red' | 'green' | 'yellow' | 'blue';
 
 export type RoomMode = 'private' | 'public';
@@ -118,10 +120,20 @@ export interface ToastMessage {
 
 export type AppRoute =
   | { page: 'home' }
+  | { page: 'ludo' }
   | { page: 'create' }
   | { page: 'join'; initialCode?: string }
   | { page: 'lobby'; roomCode: string }
   | { page: 'game'; roomCode: string }
   | { page: 'local' }
   | { page: 'rules' }
-  | { page: 'stats' };
+  | { page: 'stats' }
+  | { page: 'carrom'; initialCode?: string }
+  | { page: 'carrom-lobby'; roomCode: string }
+  | {
+      page: 'carrom-game';
+      mode: CarromGameMode;
+      roomCode?: string;
+      difficulty?: CarromDifficulty;
+      strikerColor?: StrikerColor;
+    };
